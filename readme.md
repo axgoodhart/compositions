@@ -76,13 +76,15 @@ npm install
 | Cover | image · whole image or crop · zoom · adjust (look) |
 | Room | HTML · image · video · fill, whole image or stretch · zoom · color · tint · adjust (look) |
 | Video | on/off · show, replay · file · fill or whole frame · zoom · from, to, speed, delay, fade · compare last frame · adjust (tint, look) |
-| Sound | the recording |
+| Sound | recording · movement starts or individual movement files · preview in room |
 | Score | the PDF for the in-room score reader |
 | Site | gallery backdrop · intro cooldown · import · preview and organize the files |
 
 **Fill** covers the room and **whole image** shows all of it; both keep the image's proportions at every window size, and **zoom** scales on top. **Stretch** fits the room exactly and gives the proportions up.
 
 **Look** is the CSS `filter` as sliders. **Tint** is the overlay gradient as a direction, a color and a strength; **css** takes any gradient by hand. Both sit behind **adjust**; a dot on it means something is set.
+
+**Movements.** Select a piece and open **Sound**. For a continuous recording, choose **Add movement starts**. Enter each title and its start in seconds, or use **Preview in room**, scrub to the right spot, and click **Use playhead**. For individual recordings, choose **Add movement files** and pick a file for each title. The row order is playback order. After you save, listeners can open **Movements** in that piece's player.
 
 **Files.** Images, videos, recordings, scores and HTML pages use the same picker in the right column. It has a search box, one group per folder, and a number on anything already in use (hover it to see where). The `+` adds files from your disk, or drop them anywhere on the picker. New files land under `public/media` in folders by what they are for. See [Organize the files](#organize-the-files).
 
@@ -245,7 +247,8 @@ Text is fitted from the font's own advance widths, so titles fill the space they
 
 | Field | What to put there | What happens |
 | --- | --- | --- |
-| `audio` | `"/media/audio/raven.mp3"` | A recording for the in-room play button. Without it there is no player. |
+| `audio` | `"/media/audio/raven.mp3"` | The full recording, used for single recordings and movement starts. |
+| `movements` | `[{ "title": "Prelude", "start": 0 }]` or `[{ "title": "Prelude", "audio": "/media/audio/prelude.mp3" }]` | An optional ordered list. Use increasing elapsed seconds into `audio` for every movement, or give every movement its own file. |
 
 Recordings live in `public/media/audio`, referenced as `/media/audio/…`.
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Catalog, Composition } from "@/lib/compositions";
 import type { Asset, AssetKind } from "@/lib/assets";
+import { movementProblem } from "@/lib/movements";
 
 // ==== SHARED ====
 export const coverAspect = 512 / 662; // must match .score-artwork in globals.css
@@ -18,8 +19,8 @@ export const fileName = (url = "") => decodeURIComponent(url.split("/").pop() ??
 export const blank = (id: string): Composition => ({ id, title: "New composition", lines: ["New", "composition"], year: "", place: "", ensemble: "", duration: "", cover: { src: "/placeholder.svg" }, room: { color: "#080d15" } });
 
 // ==== VALIDATION ==== one problem per field, so the inspector can point at it
-export type Problem = { index: number; field: "id" | "title" | "cover" | "video" | "home"; message: string };
-export function validate(c: Catalog | null): Problem[] {
+export type Problem = { index: number; field: "id" | "title" | "cover" | "video" | "sound" | "home"; message: string };
+export function validate(c: Catalog | null, recordingLengths: Record<string, number>): Problem[] {
   if (!c) return [];
   const out: Problem[] = [];
   const seen = new Set<string>();
@@ -32,6 +33,11 @@ export function validate(c: Catalog | null): Problem[] {
     if (!p.cover?.src) out.push({ index, field: "cover", message: "Needs an image" });
     if (p.intro && !p.intro.src) out.push({ index, field: "video", message: "Needs a file, or turn the video off" });
     if (p.intro && !(p.intro.play > 0)) out.push({ index, field: "video", message: "The clip has no length" });
+    const sound = movementProblem(p);
+    if (sound) { out.push({ index, field: "sound", message: sound }); return; }
+    const length = p.audio ? recordingLengths[p.audio] : undefined;
+    const pastEnd = length === undefined ? -1 : p.movements?.findIndex(m => m.start !== undefined && m.start >= length) ?? -1;
+    if (pastEnd >= 0) out.push({ index, field: "sound", message: `Movement ${pastEnd + 1} must start before the recording ends` });
   });
   const home = c.compositions.find(p => p.id === c.settings.homeId);
   if (!home) out.push({ index: 0, field: "home", message: "No piece is marked Home" });
@@ -46,7 +52,10 @@ export function usedBy(c: Catalog | null) {
   const add = (url: string | undefined, who: string) => { if (url) map.set(url, [...(map.get(url) ?? []), who]); };
   if (!c) return map;
   add(c.settings.galleryImage, "gallery backdrop");
-  for (const p of c.compositions) { add(p.cover.src, p.title); add(p.room.src, p.title); add(p.room.video, p.title); add(p.room.html, p.title); add(p.intro?.src, p.title); add(p.audio, p.title); add(p.score, p.title); }
+  for (const p of c.compositions) {
+    add(p.cover.src, p.title); add(p.room.src, p.title); add(p.room.video, p.title); add(p.room.html, p.title); add(p.intro?.src, p.title); add(p.audio, p.title); add(p.score, p.title);
+    for (const movement of p.movements ?? []) add(movement.audio, `${p.title} · ${movement.title}`);
+  }
   return map;
 }
 

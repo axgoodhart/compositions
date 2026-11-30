@@ -5,6 +5,7 @@ import { createHash } from "crypto";
 import { mkdir, readdir, readFile, rename, rmdir, stat, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { assetKind, mediaFolder, type MediaRole } from "./assets.ts";
+import type { Catalog } from "./compositions.ts";
 
 // ==== RULES ====
 const codeDirs = ["app", "components", "lib"]; // a URL string found here pins its file where it is
@@ -16,7 +17,6 @@ const tmpSuffix = ".moving"; // breaks rename cycles
 type Kind = "image" | "video" | "audio" | "pdf" | "other";
 type Entry = { rel: string; size: number; kind: Kind; hash?: string; dest: string; refs: Ref[]; pins: string[]; keeper?: Entry };
 type Ref = { url: string; role: MediaRole; name: string; who: string; set: (url: string) => void };
-type Catalog = { settings: { galleryImage: string }; compositions: { id: string; title: string; cover: { src: string }; room: { src?: string; video?: string }; intro?: { src: string }; audio?: string; score?: string }[] };
 export type Result = { report: string; summary: string; changes: number };
 
 const ext = (name: string) => name.slice(name.lastIndexOf(".")).toLowerCase();
@@ -56,6 +56,9 @@ export async function organize(cwd: string, { apply = false } = {}): Promise<Res
     if (p.room.video) refs.push({ url: p.room.video, role: "room", name: `${p.id}-video`, who: p.title, set: u => { p.room.video = u; } });
     if (p.intro?.src) refs.push({ url: p.intro.src, role: "intro", name: p.id, who: p.title, set: u => { p.intro!.src = u; } });
     if (p.audio) refs.push({ url: p.audio, role: "audio", name: p.id, who: p.title, set: u => { p.audio = u; } });
+    p.movements?.forEach((movement, index) => {
+      if (movement.audio) refs.push({ url: movement.audio, role: "audio", name: `${p.id}-movement-${index + 1}`, who: `${p.title} · ${movement.title}`, set: u => { movement.audio = u; } });
+    });
     if (p.score) refs.push({ url: p.score, role: "scores", name: p.id, who: p.title, set: u => { p.score = u; } });
   }
   refs.push({ url: catalog.settings.galleryImage, role: "site", name: "gallery", who: "gallery backdrop", set: u => { catalog.settings.galleryImage = u; } });

@@ -99,6 +99,16 @@
 .asset .name { flex: 1; min-width: 0; justify-content: flex-start; gap: 8px; background: transparent; border-color: transparent; padding: 4px 2px; overflow: hidden; }
 .asset .name:hover:not(:disabled) { background: transparent; color: #fff; }
 .asset .name .lbl { flex: none; }
+.movement-help { color: var(--ink-2); font-size: 12px; line-height: 1.4; }
+.movement-editor { display: grid; gap: 10px; list-style: none; }
+.movement-editor li { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+.movement-order { display: flex; align-items: center; gap: 4px; }
+.movement-order > span { flex: 1; color: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.movement-start { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.movement-start .field > span { color: var(--ink-2); }
+.movement-start button { min-height: 29px; }
+.movement-actions { flex-wrap: wrap; }
+.movement-add, .sound-preview { align-self: flex-start; }
 .compare { padding: 8px; border-radius: var(--r); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .compare.on { background: #dbe99712; border-color: #dbe99740; }
 

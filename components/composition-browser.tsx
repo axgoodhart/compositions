@@ -1,17 +1,18 @@
 "use client";
 
-import { createElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent, type WheelEvent as ReactWheelEvent } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Headphones, Play, X } from "lucide-react";
+import { createElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Headphones, ListMusic, Play, X } from "lucide-react";
 import { ScoreArtwork } from "@/components/score-artwork";
 import { ScoreReader } from "@/components/score-reader";
 import { compositions, galleryImage, homeId, introCooldownHours, roomFramingSource, type Catalog, type Composition, type Cover, type Intro, type Room } from "@/lib/compositions";
+import { hasRecording } from "@/lib/movements";
 
 const defaultCatalog: Catalog = { settings: { introCooldownHours, homeId, galleryImage }, compositions };
 
 // ==== SORT ==== "none" is the catalog order the editor's rail writes
 export type SortKey = "none" | "alpha" | "year" | "duration" | "players";
 export const sortKeys: SortKey[] = ["none", "alpha", "year", "duration", "players"];
-const sortLabel: Record<SortKey, string> = { none: "NO SORT", alpha: "A–Z", year: "YEAR"};
+const sortLabel: Partial<Record<SortKey, string>> = { none: "NO SORT", alpha: "A–Z", year: "YEAR" };
 const sortStorageKey = "composition-sort";
 const firstNumber = (s = "") => { const m = s.match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
 const sortTitle = (t: string) => t.replace(/^(the|a|an)\s+/i, "");
@@ -33,7 +34,6 @@ const fmt = (n: number) => String(+n.toFixed(3));
 // ==== PLAYER ====
 const countdownSeconds = 5; // entering a room with a recording counts down, then plays
 const scrubFadeMs = 70; // volume ramps out before a seek and back in after it
-const showPlaylist = false; // the roman-numeral list waits for multi-movement recordings
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const numerals: [number, string][] = [[100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]];
 const roman = (n: number) => numerals.reduce((out, [value, glyph]) => { while (n >= value) { out += glyph; n -= value; } return out; }, "");
@@ -85,14 +85,33 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const [immersed, setImmersed] = useState(false);
   const [scoreOpen, setScoreOpen] = useState(false); // the visitor asked for the score; every entry into a room starts without it
   const [playing, setPlaying] = useState(false);
-  const [track, setTrack] = useState<Composition | null>(null); // the recording in the player, independent of the gallery cursor
+  const [trackId, setTrackId] = useState<string | null>(null); // playback can continue while browsing
+  const [movementIndex, setMovementIndex] = useState(0);
+  const [listOpen, setListOpen] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [time, setTime] = useState(0); // recording seconds
   const [duration, setDuration] = useState(0);
+  const [audioError, setAudioError] = useState(false);
   const rampFrame = useRef(0);
   const scrub = useRef<{ x: number; faded: boolean; up: boolean } | null>(null); // a drag in progress
-  const listRef = useRef<HTMLDivElement>(null);
-  const recordings = useMemo(() => pieces.filter(p => p.audio), [pieces]);
+  const listRef = useRef<HTMLOListElement>(null);
+  const movementToggle = useRef<HTMLButtonElement>(null);
+  const listId = useId();
+  const recordings = useMemo(() => pieces.filter(hasRecording), [pieces]);
+  const track = recordings.find(p => p.id === trackId);
+  const movements = track?.movements ?? [];
+  const fileMode = movements[0]?.audio !== undefined;
+  const fileIndex = movements[movementIndex]?.audio ? movementIndex : movements.findIndex(movement => !!movement.audio);
+  const audioSource = movements[fileIndex]?.audio || track?.audio;
+  const audioKey = JSON.stringify([track?.id, fileIndex, audioSource]);
+  const playableMovements = movements.flatMap((movement, index) => {
+    if (fileMode) return movement.audio ? [index] : [];
+    const start = movement.start;
+    return audioSource && typeof start === "number" && start >= 0 && start < (duration || Infinity) ? [index] : [];
+  });
+  const activeMovement = fileMode ? fileIndex : (playableMovements.findLast(index => movements[index].start! <= time) ?? -1);
+  const previousMovement = playableMovements.findLast(index => index < activeMovement);
+  const nextMovement = playableMovements.find(index => index > activeMovement);
   const [panel, setPanel] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -108,6 +127,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const lastWheel = useRef(0);
   const touchStart = useRef(0);
   const audioElement = useRef<HTMLAudioElement | null>(null);
+  const lastAudioSource = useRef<string | undefined>(undefined);
   const videoElement = useRef<HTMLVideoElement | null>(null);
   const piece = pieces[selected] ?? emptyPiece;
   const reading = immersed && scoreOpen && !!piece.score; // the score reader is over the room
@@ -160,6 +180,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
       const target = event.target as HTMLElement | null;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return; // typing in the editor
       if (reading) return; // the reader turns pages with the arrows and closes on Escape
+      if (event.defaultPrevented) return;
       if (event.key === "Escape") { setPanel(null); setImmersed(false); setCountdown(null); stopIntro(); }
       if (event.key === "ArrowRight") navigate(1);
       if (event.key === "ArrowLeft") navigate(-1);
@@ -171,10 +192,25 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   useEffect(() => {
     const element = audioElement.current;
     if (!element) { if (playing) setPlaying(false); return; }
-    if (playing) void element.play().catch(() => setPlaying(false));
+    if (playing) void element.play().catch(error => {
+      if (audioElement.current === element && element.getAttribute("src") === audioSource && error?.name !== "AbortError") setPlaying(false);
+    });
     else element.pause();
-  }, [playing, track]);
-  useEffect(() => { setTime(0); setDuration(0); }, [track?.id]);
+  }, [playing, audioKey, audioSource]);
+  useLayoutEffect(() => {
+    const element = audioElement.current;
+    const sameFile = lastAudioSource.current === audioSource;
+    if (element) {
+      element.volume = 1;
+      if (sameFile) element.currentTime = 0;
+    }
+    lastAudioSource.current = audioSource;
+    setTime(0);
+    setDuration(sameFile && element && Number.isFinite(element.duration) ? element.duration : 0);
+    setAudioError(false);
+    scrub.current = null;
+    return () => cancelAnimationFrame(rampFrame.current);
+  }, [audioKey, audioSource]);
   useEffect(() => { // 3, 2, 1, play
     if (countdown === null) return;
     if (countdown <= 0) { setCountdown(null); setPlaying(true); return; }
@@ -186,7 +222,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
     if (!list || !row) return;
     const l = list.getBoundingClientRect(), r = row.getBoundingClientRect();
     list.scrollTop += r.top < l.top ? r.top - l.top : r.bottom > l.bottom ? r.bottom - l.bottom : 0;
-  }, [selected]);
+  }, [activeMovement, listOpen]);
 
   useEffect(() => {
     if (!introActive || !introVisible || !intro || (editing && !oneShot.current)) return;
@@ -322,7 +358,12 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
     setPanel(null);
     stopIntro();
     introStarted.current = false;
-    if (piece.audio && !(track?.id === piece.id && playing)) { setTrack(piece); setPlaying(false); setCountdown(editing ? null : countdownSeconds); } // the room's recording takes the player
+    if ((editing || hasRecording(piece)) && !(track?.id === piece.id && playing)) {
+      if (trackId !== piece.id) { setMovementIndex(0); setListOpen(false); }
+      setTrackId(piece.id);
+      setPlaying(false);
+      setCountdown(!editing && hasRecording(piece) ? countdownSeconds : null);
+    }
     if (!intro) return;
     if (editing) { oneShot.current = false; if (hooks.current?.showIntro || hooks.current?.hold) setIntroActive(true); return; }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -340,10 +381,32 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const exit = () => { setImmersed(false); setCountdown(null); stopIntro(); }; // leaving cancels a pending autoplay; a playing recording continues
   const goHome = () => { exit(); setPanel(null); selectPiece(homeIndex); };
   const jump = (index: number) => { selectPiece(index); exit(); setPanel(null); };
-  const skip = (direction: number) => { // prev/next walk the recordings and leave the gallery where it is
+  const playMovement = (index: number) => {
+    const movement = movements[index];
+    if (fileMode) {
+      if (index === fileIndex && audioElement.current) audioElement.current.currentTime = 0;
+      setMovementIndex(index);
+    }
+    else if (audioElement.current && movement.start !== undefined) {
+      audioElement.current.currentTime = movement.start;
+      setTime(movement.start);
+    }
+    setPlaying(true);
+  };
+  const skip = (direction: number) => {
+    if (movements.length) {
+      const index = direction < 0 ? previousMovement : nextMovement;
+      if (index !== undefined) playMovement(index);
+      return;
+    }
     if (!recordings.length) return;
     const at = recordings.findIndex(p => p.id === track?.id);
-    setTrack(recordings[(at + direction + recordings.length) % recordings.length]);
+    const next = recordings[(at + direction + recordings.length) % recordings.length];
+    if (next.id !== trackId) {
+      setTrackId(next.id);
+      setMovementIndex(0);
+      setListOpen(false);
+    }
     setCountdown(null);
     setPlaying(true);
   };
@@ -366,11 +429,12 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const scrubStart = (event: ReactPointerEvent<HTMLDivElement>) => {
     const bar = event.currentTarget;
     bar.setPointerCapture(event.pointerId);
-    scrub.current = { x: event.clientX, faded: false, up: false };
+    const drag = { x: event.clientX, faded: false, up: false };
+    scrub.current = drag;
     ramp(0, scrubFadeMs);
     window.setTimeout(() => { // faded out: seek to the latest position, and let go if the pointer already did
       const s = scrub.current;
-      if (!s) return;
+      if (s !== drag) return;
       s.faded = true;
       seekAt(s.x, bar);
       if (s.up) { scrub.current = null; ramp(1, scrubFadeMs * 3); }
@@ -391,6 +455,8 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   };
   const swallow = (event: SyntheticEvent) => event.stopPropagation(); // the bar never scrolls or swipes the gallery
   const progress = duration ? (time / duration) * 100 : 0;
+  const closeMovements = () => { setListOpen(false); movementToggle.current?.focus(); };
+  const pieceHasRecording = hasRecording(piece);
 
   return (
     <main className={`music-room ${immersed ? "immersed" : ""} ${reading ? "reading" : ""} ${introShowing ? "intro-playing" : ""} ${editing ? "editing" : ""} ${track ? "player-out" : ""}`} style={roomStyle} data-piece={piece.id} data-ready={ready} data-hidden={editing && piece.hidden ? "" : undefined} onWheel={event => {
@@ -431,33 +497,60 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
         </div>}
       </div>
       <div className="room-grain" aria-hidden="true" />
-      {track?.audio && <audio key={track.id} ref={audioElement} src={track.audio} preload="metadata" onEnded={() => setPlaying(false)} onTimeUpdate={event => setTime(event.currentTarget.currentTime)} onLoadedMetadata={event => setDuration(event.currentTarget.duration)} onDurationChange={event => setDuration(event.currentTarget.duration)} />}
+      {audioSource && <audio ref={audioElement} src={audioSource} data-piece={track?.id} preload="metadata"
+        onEnded={() => { if (playing && fileMode && nextMovement !== undefined) playMovement(nextMovement); else setPlaying(false); }}
+        onError={() => { setAudioError(true); setPlaying(false); }}
+        onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
+        onDurationChange={event => { const seconds = event.currentTarget.duration; setDuration(Number.isFinite(seconds) ? seconds : 0); }} />}
       <header className="room-header">
         <button className="wordmark" onClick={goHome}>Alex GOODHART<span>COMPOSER</span></button>
         <nav className="sort" aria-label="Sort compositions" inert={reading || immersed}>{sortKeys.map(key => <button key={key} className={sort === key ? "active" : ""} aria-pressed={sort === key} onClick={() => changeSort(key)}>{sortLabel[key]}</button>)}</nav>
       </header>
-      <aside className={`player-bar ${track ? "out" : ""}`} aria-label="Player" aria-hidden={!track} inert={!track} onWheel={swallow} onTouchStart={swallow} onTouchEnd={swallow}>
+      <aside className={`player-bar ${track ? "out" : ""} ${movements.length ? "has-movements" : ""}`} aria-label="Player" aria-hidden={!track} inert={!track} onWheel={swallow} onTouchStart={swallow} onTouchEnd={swallow} onKeyDown={event => {
+        if (event.key === "Escape" && listOpen) { event.preventDefault(); event.stopPropagation(); closeMovements(); }
+      }}>
         {countdown !== null ? <div className="player-countdown">
           <button className="countdown-stop" onClick={() => setCountdown(null)}>stop</button>
           <span>playing in</span>
           {Array.from({ length: countdownSeconds }, (_, i) => countdownSeconds - i).map(n => <b key={n} className={n === countdown ? "now" : n > countdown ? "done" : ""}>{n}</b>)}
         </div> : <>
-          <button className="player-title" onClick={showTrack} title="Show in the gallery">{track?.title}</button>
-          <div className="player-scrub" role="slider" aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(time)} onPointerDown={scrubStart} onPointerMove={scrubMove} onPointerUp={scrubEnd} onPointerCancel={scrubEnd}>
+          <div className="player-heading">
+            <button className="player-title" onClick={showTrack} title="Show in the gallery">{track?.title}</button>
+            {!!movements.length && <button className="movement-toggle" ref={movementToggle} aria-expanded={listOpen} aria-controls={listId} onClick={() => setListOpen(open => !open)}>
+              <ListMusic size={15} aria-hidden="true" /><span>Movements{movements[activeMovement]?.title ? ` · ${movements[activeMovement].title}` : ""}</span>
+            </button>}
+            {!!movements.length && <ol id={listId} className="player-list" ref={listRef} hidden={!listOpen} role="list" aria-label="Movements">
+              {movements.map((movement, index) => <li key={index} className={index === activeMovement ? "active" : undefined}>
+                <button disabled={!playableMovements.includes(index)} aria-current={index === activeMovement ? "true" : undefined} onClick={() => { playMovement(index); closeMovements(); }}>
+                  <span className="track-num">{roman(index + 1)}.</span>
+                  <span className="track-name">{movement.title.trim() || `Movement ${index + 1}`}</span>
+                  {movement.start !== undefined && movement.start >= 0 && <span className="track-start">{clock(movement.start)}</span>}
+                </button>
+              </li>)}
+            </ol>}
+          </div>
+          <div className="player-scrub" role="slider" tabIndex={duration ? 0 : -1} aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(time)} aria-valuetext={clock(time)} onPointerDown={scrubStart} onPointerMove={scrubMove} onPointerUp={scrubEnd} onPointerCancel={scrubEnd} onKeyDown={event => {
+            const audio = audioElement.current;
+            if (!audio || !duration) return;
+            const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[event.key];
+            const at = event.key === "Home" ? 0 : event.key === "End" ? duration : step === undefined ? null : Math.max(0, Math.min(duration, audio.currentTime + step));
+            if (at === null) return;
+            event.preventDefault();
+            event.stopPropagation();
+            audio.currentTime = at;
+            setTime(at);
+          }}>
             <div className="scrub-track"><div className="scrub-fill" style={{ width: `${progress}%` }} /></div>
             <div className="scrub-pearl" style={{ left: `${progress}%` }} />
           </div>
           <div className="player-time"><span>{clock(time)} /</span><span>{duration ? clock(duration) : "–:––"}</span></div>
           <div className="player-controls">
-            <button aria-label="Previous recording" onClick={() => skip(-1)}><svg viewBox="0 0 36 24"><rect x="2" y="4" width="3" height="16" /><polygon points="16,12 28,4 28,20" /><polygon points="4,12 16,4 16,20" /></svg></button>
+            <button aria-label={movements.length ? "Previous movement" : "Previous recording"} disabled={!!movements.length && previousMovement === undefined} onClick={() => skip(-1)}><svg viewBox="0 0 36 24"><rect x="2" y="4" width="3" height="16" /><polygon points="16,12 28,4 28,20" /><polygon points="4,12 16,4 16,20" /></svg></button>
             <button aria-label={playing ? "Pause" : "Play"} onClick={() => setPlaying(!playing)}>{playing ? <svg viewBox="0 0 36 24"><rect x="12" y="4" width="4" height="16" /><rect x="20" y="4" width="4" height="16" /></svg> : <svg viewBox="0 0 36 24"><polygon points="10,4 26,12 10,20" /></svg>}</button>
-            <button aria-label="Next recording" onClick={() => skip(1)}><svg viewBox="0 0 36 24"><polygon points="8,4 20,12 8,20" /><polygon points="20,4 32,12 20,20" /><rect x="32" y="4" width="3" height="16" /></svg></button>
+            <button aria-label={movements.length ? "Next movement" : "Next recording"} disabled={!!movements.length && nextMovement === undefined} onClick={() => skip(1)}><svg viewBox="0 0 36 24"><polygon points="8,4 20,12 8,20" /><polygon points="20,4 32,12 20,20" /><rect x="32" y="4" width="3" height="16" /></svg></button>
           </div>
+          {audioError && <span className="player-error" role="status">Recording unavailable</span>}
         </>}
-        {showPlaylist && <div className="player-list" ref={listRef}>
-          <h2 className="playlist-title">{piece.title}</h2>
-          <ol>{pieces.map((item, i) => <li key={item.id} className={`${i === selected ? "active" : ""} ${item.audio ? "" : "silent"}`}><button onClick={() => jump(i)} aria-current={i === selected ? "true" : undefined}><span className="track-num">{roman(i + 1)}.</span><span className="track-name">{item.title}</span></button></li>)}</ol>
-        </div>}
       </aside>
 
       <section className="gallery" aria-label="Browse compositions" inert={immersed || !!panel}>
@@ -474,7 +567,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
             <ScoreArtwork piece={item} />
           </button>;
         })}
-        <button className="enter-button" onClick={enter}>{piece.audio ? "play" : "enter"} <span>{piece.audio ? <Play size={18} strokeWidth={1} /> : <ArrowRight size={18} strokeWidth={1} />}</span></button>
+        <button className="enter-button" onClick={enter}>{pieceHasRecording ? "play" : "enter"} <span>{pieceHasRecording ? <Play size={18} strokeWidth={1} /> : <ArrowRight size={18} strokeWidth={1} />}</span></button>
 
         <div className="composition-info" key={piece.id} aria-live="polite">
           {title}

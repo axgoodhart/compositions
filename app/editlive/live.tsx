@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
-import { ChevronRight, Copy, EyeOff, FileCode, FileText, Film, GripVertical, Music, Plus, Redo2, RotateCcw, Star, Trash2, Undo2, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Copy, EyeOff, FileCode, FileText, Film, GripVertical, Music, Plus, Redo2, RotateCcw, Star, Trash2, Undo2, X } from "lucide-react";
 import { CompositionBrowser, type EditorHooks } from "@/components/composition-browser";
 import { roomFramingSource, type Catalog, type Composition, type Cover, type Intro, type Room, type Settings } from "@/lib/compositions";
+import { hasRecording, type Movement } from "@/lib/movements";
 import { assetKind, mediaFolder, type AssetKind, type MediaRole } from "@/lib/assets";
 import { AssetPicker, remember } from "./picker";
 import { CoverStudio } from "./studio";
@@ -21,7 +22,7 @@ type TintKind = "none" | "left" | "right" | "top" | "bottom" | "glow" | "vignett
 const tintKinds: TintKind[] = ["none", "left", "right", "top", "bottom", "glow", "vignette"];
 const tintDeg: Record<string, TintKind> = { 90: "left", 270: "right", 180: "top", 0: "bottom" };
 const degOf: Partial<Record<TintKind, number>> = { left: 90, right: 270, top: 180, bottom: 0 };
-const sectionFor = (p: Problem): Section => (p.field === "cover" ? "cover" : p.field === "video" ? "video" : "piece");
+const sectionFor = (p: Problem): Section => (p.field === "cover" || p.field === "video" || p.field === "sound" ? p.field : "piece");
 
 // Undo history: update() changes the live draft, commit() records a step once a gesture ends.
 function useHistory<T>() {
@@ -84,6 +85,7 @@ export function LiveEditor() {
   const [amount, setAmount] = useState(50); // wipe position or blend opacity, 0–100
   const [peek, setPeek] = useState(false); // hide the frame entirely while a button is held
   const [duration, setDuration] = useState(0); // of the intro video on the page
+  const [recordingLengths, setRecordingLengths] = useState<Record<string, number>>({});
   const [adjust, setAdjust] = useState<Partial<Record<Section, boolean>>>({});
   const [importPath, setImportPath] = useState(importDefault);
   const [copyAudio, setCopyAudio] = useState(false);
@@ -95,7 +97,7 @@ export function LiveEditor() {
   const jump = useRef<HTMLInputElement>(null);
   const { assets, upload, reload } = useAssets();
   const later = useLater(commit);
-  const problems = validate(catalog);
+  const problems = validate(catalog, recordingLengths);
   const dirty = !!catalog && JSON.stringify(catalog) !== savedJson;
   const index = view.index;
   const piece = catalog?.compositions[index];
@@ -107,7 +109,14 @@ export function LiveEditor() {
   useEffect(() => {
     fetch("/api/catalog").then(r => r.json()).then((data: Catalog) => { reset(data); setSavedJson(JSON.stringify(data)); });
     try { const s = window.localStorage.getItem(sectionKey); if (s) setSection(s === "none" ? null : (s as Section)); } catch { /* default */ }
-    const onMeta = (e: Event) => { const v = e.target as HTMLVideoElement; if (v.matches?.(".composition-intro video")) setDuration(v.duration || 0); };
+    const onMeta = (e: Event) => {
+      const media = e.target as HTMLMediaElement;
+      if (media.matches?.(".composition-intro video")) setDuration(media.duration || 0);
+      if (media.matches?.("audio[data-piece]") && Number.isFinite(media.duration)) {
+        const src = media.getAttribute("src");
+        if (src) setRecordingLengths(lengths => ({ ...lengths, [src]: media.duration }));
+      }
+    };
     document.addEventListener("loadedmetadata", onMeta, true);
     return () => document.removeEventListener("loadedmetadata", onMeta, true);
   }, [reset]);
@@ -163,6 +172,10 @@ export function LiveEditor() {
   // ==== PATCHES ==== all against the live draft, by the index the page is showing
   const patchPiece = (fn: (p: Composition) => Composition) => update(c => ({ ...c, compositions: c.compositions.map((q, i) => (i === index ? fn(q) : q)) }));
   const patch = (p: Partial<Composition>) => patchPiece(q => clean({ ...q, ...p }));
+  const patchSound = (id: string, change: (p: Composition) => Pick<Composition, "audio" | "movements">) => update(c => ({
+    ...c,
+    compositions: c.compositions.map(p => p.id === id ? { ...p, ...change(p) } : p),
+  }));
   const patchCover = (p: Partial<Cover>) => patchPiece(q => ({ ...q, cover: clean({ ...q.cover, ...p }) }));
   const setGenerated = (id: string, src: string, doc: CoverDoc) => { update(c => ({ ...c, compositions: c.compositions.map(p => (p.id === id ? { ...p, cover: clean({ ...p.cover, src, doc, size: undefined, position: undefined }) } : p)) })); commit(); };
   const setSavedDocs = (saved: CoverDoc[]) => { patchCover({ saved: saved.length ? saved : undefined }); commit(); };
@@ -478,8 +491,21 @@ export function LiveEditor() {
               </>}
             </Sec>
 
-            <Sec title="Sound" meta={fileName(piece.audio) || "none"} open={open("sound")} onOpen={() => toggleSection("sound")}>
-              <AssetRow kind="audio" value={piece.audio} onPick={() => pick("audio", "audio", piece.audio, url => patch({ audio: url }))} onClear={() => { patch({ audio: undefined }); commit(); }} />
+            <Sec title="Sound" meta={piece.movements?.length ? `${piece.movements.length} ${piece.movements.length === 1 ? "movement" : "movements"}` : fileName(piece.audio) || "none"} open={open("sound")} onOpen={() => toggleSection("sound")}>
+              <SoundEditor key={piece.id} piece={piece} problem={problem("sound")} commit={commit}
+                change={change => patchSound(piece.id, p => {
+                  const movements = change(p.movements ?? []);
+                  return { movements: movements.length ? movements : undefined };
+                })}
+                pick={(current, set) => pick("audio", "audio", current, set)}
+                setRecording={audio => { patchSound(piece.id, () => ({ audio })); commit(); }}
+                preview={() => enterRoom(true)}
+                getPlayhead={() => {
+                  const audio = frame.current?.querySelector<HTMLAudioElement>("audio[data-piece]");
+                  if (!audio || audio.dataset.piece !== piece.id || !audio.readyState || audio.ended) return;
+                  return audio.currentTime;
+                }}
+              />
             </Sec>
 
             <Sec title="Score" meta={fileName(piece.score) || "none"} open={open("score")} onOpen={() => toggleSection("score")}>
@@ -588,6 +614,75 @@ function AssetRow({ kind, label, value, cover, onPick, onClear }: { kind: AssetK
       {onClear && value && <button className="icon" aria-label={`Clear ${label ?? "file"}`} onClick={onClear}><X size={12} /></button>}
     </div>
   );
+}
+
+function SoundEditor({ piece, problem, change, commit, pick, setRecording, preview, getPlayhead }: {
+  piece: Composition;
+  problem?: string;
+  change: (update: (movements: Movement[]) => Movement[]) => void;
+  commit: () => void;
+  pick: (current: string | undefined, set: (url: string) => void) => void;
+  setRecording: (src: string | undefined) => void;
+  preview: () => void;
+  getPlayhead: () => number | undefined;
+}) {
+  const [playheadMessage, setPlayheadMessage] = useState("");
+  const movements = piece.movements ?? [];
+  const files = movements[0]?.audio !== undefined;
+  const add = (useFiles: boolean) => {
+    change(items => [...items, useFiles ? { title: "", audio: "" } : { title: "", start: items.length ? undefined : 0 }]);
+    commit();
+  };
+  const replace = (index: number, movement: Movement) => change(items => items.map((item, i) => i === index ? movement : item));
+  const move = (from: number, to: number) => {
+    change(items => items.map((item, i) => i === from ? items[to] : i === to ? items[from] : item));
+    commit();
+  };
+  const capture = (index: number, title: string) => {
+    const seconds = getPlayhead();
+    if (seconds === undefined) {
+      setPlayheadMessage("Open the room preview and seek to the movement start.");
+      return;
+    }
+    setPlayheadMessage("");
+    replace(index, { title, start: Math.floor(seconds * 1000) / 1000 });
+    commit();
+  };
+  return <>
+    <AssetRow kind="audio" label={files ? "Full recording" : "Recording"} value={piece.audio} onPick={() => pick(piece.audio, setRecording)}
+      onClear={!movements.length || files ? () => setRecording(undefined) : undefined} />
+    {hasRecording(piece) && <button className="sound-preview" onClick={() => { setPlayheadMessage(""); preview(); }}>Preview in room</button>}
+    {movements.length ? <>
+      <p className="movement-help">{files ? "Movement files play in the order shown." : "Enter start times in seconds or use the preview playhead."}</p>
+      <ol className="movement-editor" role="list" aria-label="Movement order">
+        {movements.map((movement, index) => <li key={index}>
+          <div className="movement-order">
+            <span>{index + 1}.</span>
+            <button className="icon" title="Move up" aria-label={`Move movement ${index + 1} up`} disabled={index === 0} onClick={() => move(index, index - 1)}><ChevronUp size={13} /></button>
+            <button className="icon" title="Move down" aria-label={`Move movement ${index + 1} down`} disabled={index + 1 === movements.length} onClick={() => move(index, index + 1)}><ChevronDown size={13} /></button>
+            <button className="icon" title="Remove movement" aria-label={`Remove movement ${index + 1}`} onClick={() => {
+              if (!window.confirm(`Remove ${movement.title.trim() || `movement ${index + 1}`} from the movement list?`)) return;
+              change(items => items.filter((_, i) => i !== index));
+              commit();
+            }}><Trash2 size={12} /></button>
+          </div>
+          <input aria-label={`Movement ${index + 1} title`} placeholder="Movement title" value={movement.title} onChange={e => replace(index, { ...movement, title: e.target.value })} onBlur={commit} />
+          {files ? <AssetRow kind="audio" label={`Movement ${index + 1} recording`} value={movement.audio} onPick={() => pick(movement.audio, url => {
+            change(items => items.map(item => item === movement ? { title: item.title, audio: url } : item));
+          })} /> : <div className="movement-start">
+            <label className="field"><span>Start (seconds)</span><input type="number" min="0" step="any" aria-label={`Movement ${index + 1} start in seconds`} value={movement.start ?? ""} onChange={e => replace(index, { title: movement.title, start: Number.isFinite(e.target.valueAsNumber) ? e.target.valueAsNumber : undefined })} onBlur={commit} /></label>
+            <button onClick={() => capture(index, movement.title)}>Use playhead</button>
+          </div>}
+        </li>)}
+      </ol>
+      {playheadMessage && <p className="movement-help" role="status">{playheadMessage}</p>}
+      <button className="movement-add" onClick={() => add(files)}><Plus size={13} /> Add movement</button>
+    </> : <div className="row movement-actions">
+      {piece.audio && <button onClick={() => add(false)}><Plus size={13} /> Add movement starts</button>}
+      <button onClick={() => add(true)}><Plus size={13} /> Add movement files</button>
+    </div>}
+    <Err text={problem} />
+  </>;
 }
 
 // CSS filter as sliders. Functions it does not know stay untouched at the front of the string.

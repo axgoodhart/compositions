@@ -2,6 +2,7 @@
 // Files inside public/ use a URL without "public": public/media/covers/raven.webp -> /media/covers/raven.webp. `npm run media` files them by piece.
 import catalog from "./catalog.json";
 import type { CoverDoc } from "./cover-doc";
+import type { Movement } from "./movements";
 
 // ==== FIELDS ====
 export type Catalog = { settings: Settings; compositions: Composition[] };
@@ -21,6 +22,7 @@ export type Composition = {
   players?: number; // number of performers; drives the "players" sort, not shown
   hidden?: boolean; // kept in the editor, left off the site
   audio?: string; // recording for the in-room player; omit for no player
+  movements?: Movement[];
   score?: string; // PDF for the in-room score reader; omit for no score button
   cover: Cover;
   room: Room;

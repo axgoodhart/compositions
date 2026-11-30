@@ -528,7 +528,7 @@ export function ScoreReader({ src, title, onClose }: { src: string; title: strin
 
   return (
     <section ref={root} className="score-reader" aria-label={`Score of ${title}`} aria-busy={view.opening}>
-      <button className="back-button" onClick={onClose}><ArrowLeft size={16} /> close the score</button>
+      <button className="back-button" onClick={onClose}><ArrowLeft size={16} /></button>
       <div className="viewer-stage">
         <button className="side-stack history-stack" disabled={!view.back} aria-label={view.back ? `Show previous page, page ${view.page - 1}` : "No previous page"} onClick={() => reader.current?.step(-1)}>
           <span className="history-images" aria-hidden="true" />

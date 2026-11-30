@@ -124,7 +124,8 @@
       "cover": {
         "src": "/media/covers/divided.png",
         "size": "100% 100.843%",
-        "position": "50% 60.007%"
+        "position": "50% 60.007%",
+        "filter": "sepia(0.12)"
       },
       "room": {
         "color": "#0b0f17",

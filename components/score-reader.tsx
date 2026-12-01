@@ -528,7 +528,14 @@ export function ScoreReader({ src, title, onClose }: { src: string; title: strin
 
   return (
     <section ref={root} className="score-reader" aria-label={`Score of ${title}`} aria-busy={view.opening}>
-      <button className="back-button" onClick={onClose}><ArrowLeft size={16} /></button>
+      <div className="score-toolbar">
+        <button className="back-button" aria-label="Back to the room" onClick={onClose}><ArrowLeft size={16} /></button>
+        <nav className="page-tray" aria-label="Page navigation">
+          <button className="tray-button" aria-label="Previous page" disabled={!view.prev} onClick={() => reader.current?.step(-1, true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
+          <span className="page-count">Page {view.page} of {view.total}</span>
+          <button className="tray-button" aria-label="Next page" disabled={!view.next} onClick={() => reader.current?.step(1, true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+        </nav>
+      </div>
       <div className="viewer-stage">
         <button className="side-stack history-stack" disabled={!view.back} aria-label={view.back ? `Show previous page, page ${view.page - 1}` : "No previous page"} onClick={() => reader.current?.step(-1)}>
           <span className="history-images" aria-hidden="true" />
@@ -550,11 +557,6 @@ export function ScoreReader({ src, title, onClose }: { src: string; title: strin
           <span className="next-paper" aria-hidden="true" />
           <span className="side-caption">Next</span>
         </button>
-        <nav className="page-tray" aria-label="Page navigation">
-          <button className="tray-button" aria-label="Previous page" disabled={!view.prev} onClick={() => reader.current?.step(-1, true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
-          <div className="document-label"><strong>{title}</strong><span>Page {view.page} of {view.total}</span></div>
-          <button className="tray-button" aria-label="Next page" disabled={!view.next} onClick={() => reader.current?.step(1, true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
-        </nav>
       </div>
       <output className="viewer-status">{view.status}</output>
       <div className="visually-hidden" aria-live="polite">{where}</div>

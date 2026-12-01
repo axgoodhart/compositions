@@ -289,30 +289,13 @@
     opacity: .4;
 }
 
-.score-reader .document-label {
+.score-reader .page-count {
     min-width: 0;
     padding-inline: .25rem;
     text-align: center;
-}
-
-.score-reader .document-label strong,
-.score-reader .document-label span {
-    display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.score-reader .document-label strong {
-    color: #fff;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 18px;
-    font-weight: 400;
-    text-shadow: 0 1px 4px #000c;
-}
-
-.score-reader .document-label span {
-    margin-top: .08rem;
     color: #e2e8ed;
     font-size: .69rem;
     letter-spacing: .11em;
@@ -397,10 +380,6 @@
     .score-reader .next-stack {
         transform: translate(-17%, 20%);
     }
-    .score-reader .page-tray {
-        right: 20%;
-        left: 20%;
-    }
 }
 
 @container score-reader (max-height: 42rem) and (orientation: landscape) {
@@ -422,6 +401,25 @@
 @container score-reader (orientation: portrait) {
     .score-reader .center-sheet.begin {
         transform: none; /* the tilted page is wider than a tall, narrow reader */
+    }
+}
+
+@media (width > 800px) {
+    .score-reader .score-toolbar {
+        position: absolute;
+        z-index: 40;
+        top: 125px;
+        left: 8%;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .score-toolbar .back-button,
+    .score-toolbar .page-tray {
+        position: static;
+    }
+    .score-toolbar .page-tray {
+        grid-template-columns: 3.25rem minmax(6.5rem, max-content) 3.25rem;
     }
 }
 

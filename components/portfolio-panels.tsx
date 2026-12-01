@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowUpRight, X } from "lucide-react";
 import ideas from "@/lib/portfolio-ideas.json";
 
 type Credit = [name: string, detail: string, years: string];
@@ -14,34 +14,21 @@ function Credits({ entries }: { entries: Credit[] }) {
   </dl>;
 }
 
-export function AboutPanel() {
-  return <>
-    <p className="portfolio-byline">Alexander Goodhart</p>
-    <p className="portfolio-label">Composition · Education · Design</p>
-    <div className="portfolio-quotes">
-      <figure>
-        <blockquote>“Alex is capable, extremely intelligent, scary creative.”</blockquote>
-        <figcaption>Doug Arthur <span>· Transform Consulting</span></figcaption>
-      </figure>
-      <figure>
-        <blockquote>“By far the most kind, caring, passionate teacher I have ever had; I wish everyone had a teacher like him.”</blockquote>
-        <figcaption>M. O’Neill <span>· Piano student</span></figcaption>
-      </figure>
-    </div>
-    <details className="portfolio-section" open>
-      <summary>Education</summary>
-      <div className="portfolio-section-body">
+const aboutSections = [
+  {
+    title: "Education",
+    content: <>
         <p className="portfolio-label">Music composition, piano, music technology</p>
         <Credits entries={[
           ["Boyer College, Center for the Arts", "Ph.D. in Music Composition", "2024 – hiatus"],
           ["San Francisco Conservatory of Music", "Master of Music", "2014 – 2016"],
           ["Temple University", "Bachelor of Arts in Music, Composition & Piano Performance", "2010 – 2014"],
         ]} />
-      </div>
-    </details>
-    <details className="portfolio-section" open>
-      <summary>Experience</summary>
-      <div className="portfolio-section-body">
+    </>,
+  },
+  {
+    title: "Experience",
+    content: <>
         <p className="portfolio-label">Artist & Educator</p>
         <h3>Composer <span>(Classical Concert Music)</span></h3>
         <h4>Residencies</h4>
@@ -80,18 +67,82 @@ export function AboutPanel() {
           ["Jazz Performance and Interpretation", "", "2020"],
           ["Private Instructor (Piano)", "", "2023"],
         ]} />
-      </div>
-    </details>
-    <details className="portfolio-section" open>
-      <summary>Further Skills + Experience</summary>
-      <dl className="portfolio-skills portfolio-section-body">
+    </>,
+  },
+  {
+    title: "Other Skills",
+    content: <dl className="portfolio-skills">
         <div><dt>Commercial Music</dt><dd>Arranging, Binding + Publishing</dd><dd>Foley Sound, Track Production</dd></div>
         <div><dt>Writing</dt><dd>Literary Fiction, Children's Fiction</dd><dd>Poetry, Stylistic Analysis</dd><dd>Copywriting, Edit/Proofreading</dd></div>
         <div><dt>Office Admin. + Support</dt><dd>Event planning</dd><dd>Facilities tours + liaison</dd><dd>Social media marketing + SEO</dd><dd>Admissions processing</dd><dd>Inbound/Outbound support</dd></div>
         <div><dt>Design</dt><dd>Web - frontend, logic, UX</dd><dd>video + storyboard (film, music)</dd><dd>print + publication</dd></div>
-      </dl>
-    </details>
-  </>;
+    </dl>,
+  },
+];
+
+export function AboutPanel({ onClose }: { onClose: () => void }) {
+  const id = useId();
+  const [activeTab, setActiveTab] = useState(0);
+  const content = useRef<HTMLDivElement>(null);
+  const quotes = useRef<HTMLDivElement>(null);
+
+  const selectTab = (index: number) => {
+    if (index === activeTab) return;
+    if (content.current && quotes.current) {
+      content.current.scrollTop = Math.min(content.current.scrollTop, quotes.current.offsetHeight);
+    }
+    setActiveTab(index);
+  };
+
+  const handleTabKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    const count = aboutSections.length;
+    let next = activeTab;
+    switch (event.key) {
+      case "ArrowLeft": next = (activeTab + count - 1) % count; break;
+      case "ArrowRight": next = (activeTab + 1) % count; break;
+      case "Home": next = 0; break;
+      case "End": next = count - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectTab(next);
+    event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=tab]")[next]?.focus({ preventScroll: true });
+  };
+
+  return <section className="info-panel portfolio-panel about-panel" aria-labelledby={`${id}-heading`}>
+    <header className="portfolio-header">
+      <div>
+        <h2 id={`${id}-heading`}>Alexander Goodhart</h2>
+        <p className="portfolio-label">Composition · Education · Design</p>
+      </div>
+      <button className="close-panel" aria-label="Close about" onClick={onClose} autoFocus><X size={22} /></button>
+    </header>
+    <div className="portfolio-content about-content" ref={content}>
+      <div className="portfolio-quotes" ref={quotes}>
+        <figure>
+          <blockquote>“Alex is capable, extremely intelligent, scary creative.”</blockquote>
+          <figcaption>Doug Arthur <span>· Transform Consulting</span></figcaption>
+        </figure>
+        <figure>
+          <blockquote>“By far the most kind, caring, passionate teacher I have ever had; I wish everyone had a teacher like him.”</blockquote>
+          <figcaption>M. O’Neill <span>· Piano student</span></figcaption>
+        </figure>
+      </div>
+      <div className="about-tabs" role="tablist" aria-label="About sections" onKeyDown={handleTabKeys}>
+        {aboutSections.map(({ title }, index) => <button
+          key={title} type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-section-${index}`}
+          aria-selected={index === activeTab} tabIndex={index === activeTab ? 0 : -1} onClick={event => {
+            selectTab(index);
+            event.currentTarget.focus({ preventScroll: true });
+          }}
+        >{title}</button>)}
+      </div>
+      {aboutSections.map(({ title, content }, index) => <div
+        key={title} className="about-tabpanel" role="tabpanel" id={`${id}-section-${index}`} aria-labelledby={`${id}-tab-${index}`}
+        hidden={index !== activeTab} tabIndex={index === activeTab ? 0 : undefined}
+      >{content}</div>)}
+    </div>
+  </section>;
 }
 
 const ideaTopics = ["Gallery", "Poetry", "Education", "Critique", "Interactive", "Video", "Support"] as const;

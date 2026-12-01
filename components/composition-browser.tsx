@@ -610,13 +610,13 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
         <p>Select a score or press play to step inside its world. Press Escape to return.</p>
         <button className="panel-return" onClick={dismissPanel}>return to the music <ArrowRight size={16} /></button>
       </section>}
-      {panel && panel !== "learn" && <section key={panel} className="info-panel portfolio-panel" aria-labelledby="panel-title">
+      {panel === "about" && <AboutPanel onClose={dismissPanel} />}
+      {(panel === "ideas" || panel === "contact") && <section key={panel} className="info-panel portfolio-panel" aria-labelledby="panel-title">
         <header className="portfolio-header">
           <h2 id="panel-title">{panel}</h2>
           <button className="close-panel" aria-label={`Close ${panel}`} onClick={dismissPanel} autoFocus><X size={22} /></button>
         </header>
         <div className="portfolio-content">
-          {panel === "about" && <AboutPanel />}
           {panel === "ideas" && <IdeasPanel />}
           {panel === "contact" && <ContactPanel />}
           <button className="panel-return" onClick={dismissPanel}>return to the music <ArrowRight size={16} /></button>

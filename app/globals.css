@@ -1443,18 +1443,13 @@ h1>span {
     outline-offset: -2px;
 }
 
-.portfolio-content :is(h3, .portfolio-byline, summary, .portfolio-upcoming > :first-child) {
+.portfolio-content :is(h3, summary, .portfolio-upcoming > :first-child) {
     color: #f3f6f8;
     font-family: Tvorneido, Georgia, serif;
     font-weight: 400;
 }
 
-.portfolio-content .portfolio-byline {
-    font-size: clamp(1.65rem, 4vw, 2.75rem);
-    line-height: 1.1;
-}
-
-.portfolio-content .portfolio-label,
+.portfolio-panel .portfolio-label,
 .portfolio-content h4 {
     color: var(--portfolio-muted);
     font-size: .75rem;
@@ -1751,6 +1746,110 @@ h1>span {
     min-height: 44px;
 }
 
+.info-panel.about-panel {
+    --about-surface: #c5c1ba;
+    --about-tabbar: #3b4147;
+    height: min(40rem, max(10rem, calc(100svh - var(--portfolio-top) - var(--portfolio-bottom))));
+    background: var(--about-tabbar);
+}
+
+.about-panel .portfolio-header {
+    flex: 0 0 auto;
+    align-items: start;
+    padding-block: clamp(16px, 2.5vw, 32px) 10px;
+    border-bottom: 0;
+    background: linear-gradient(#585e64, #4f555b);
+}
+
+.about-panel .portfolio-header h2 {
+    font-size: clamp(1.9rem, 4.5vw, 4rem);
+    font-weight: 400;
+    text-transform: none;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+.about-panel .portfolio-header .portfolio-label {
+    margin-top: 10px;
+    font-family: system-ui, sans-serif;
+    user-select: text;
+}
+
+.portfolio-content.about-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: 0;
+    scrollbar-color: #777c80 var(--about-surface);
+}
+
+.about-content .portfolio-quotes {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: clamp(18px, 3vw, 38px) max(var(--portfolio-gutter), 9cqi) clamp(18px, 3vw, 34px);
+    background: linear-gradient(#4f555b, var(--about-tabbar));
+}
+
+.about-content .portfolio-quotes blockquote {
+    font-size: clamp(1rem, 2cqi, 1.25rem);
+}
+
+.about-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: end;
+    gap: clamp(6px, 2cqi, 28px);
+    padding-inline: var(--portfolio-gutter);
+    background: var(--about-tabbar);
+}
+
+.about-tabs button {
+    min-height: 44px;
+    padding: .24em .42em .18em;
+    border-radius: 16px 16px 0 0;
+    color: #e2e6e8;
+    font: 400 clamp(1.5rem, 3.6cqi, 2.65rem)/1.1 Tvorneido, Georgia, serif;
+}
+
+.about-tabs button[aria-selected="false"]:hover {
+    background-color: #ffffff10;
+    color: #f4f6f7;
+}
+
+.about-tabs button[aria-selected="true"],
+.about-tabpanel {
+    color: var(--foreground);
+    background-color: var(--about-surface);
+}
+
+.about-tabs button[aria-selected="true"]:focus-visible,
+.about-tabpanel:focus-visible {
+    outline: 2px solid #414a31;
+    outline-offset: -3px;
+}
+
+.about-tabpanel {
+    --portfolio-muted: #414340;
+    --portfolio-border: #22262235;
+    flex: 1 0 auto;
+    padding: clamp(18px, 3cqi, 36px) var(--portfolio-gutter);
+}
+
+.about-panel .about-tabpanel :is(h3, .portfolio-label) {
+    color: inherit;
+}
+
+.about-tabpanel .portfolio-credits > div {
+    padding-block: clamp(8px, 1.1cqi, 14px);
+}
+
+.about-tabpanel .portfolio-credits > div:last-child {
+    border-bottom: 0;
+}
+
 @container portfolio (min-width: 30rem) {
     .portfolio-quotes,
     .portfolio-skills,
@@ -1764,6 +1863,25 @@ h1>span {
 
     .portfolio-artwork {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container portfolio (width < 30rem) {
+    .about-content .portfolio-quotes {
+        padding-inline: var(--portfolio-gutter);
+    }
+
+    .about-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 0;
+        padding-inline: 4px;
+    }
+
+    .about-tabs button {
+        padding-inline: 2px;
+        font-size: clamp(.875rem, 5.2cqi, 1.5rem);
     }
 }
 

@@ -2,12 +2,15 @@
 
 import { createElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Headphones, ListMusic, Play, X } from "lucide-react";
+import { AboutPanel, ContactPanel, IdeasPanel } from "@/components/portfolio-panels";
 import { ScoreArtwork } from "@/components/score-artwork";
 import { ScoreReader } from "@/components/score-reader";
 import { compositions, galleryImage, homeId, introCooldownHours, roomFramingSource, type Catalog, type Composition, type Cover, type Intro, type Room } from "@/lib/compositions";
 import { hasRecording } from "@/lib/movements";
 
 const defaultCatalog: Catalog = { settings: { introCooldownHours, homeId, galleryImage }, compositions };
+type Panel = "about" | "learn" | "ideas" | "contact";
+const navigationItems = ["home", "about", "learn", "listen", "ideas", "contact"] as const;
 
 // ==== SORT ==== "none" is the catalog order the editor's rail writes
 export type SortKey = "none" | "alpha" | "year" | "duration" | "players";
@@ -112,7 +115,12 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const activeMovement = fileMode ? fileIndex : (playableMovements.findLast(index => movements[index].start! <= time) ?? -1);
   const previousMovement = playableMovements.findLast(index => index < activeMovement);
   const nextMovement = playableMovements.find(index => index > activeMovement);
-  const [panel, setPanel] = useState<string | null>(null);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const panelTrigger = useRef<HTMLButtonElement>(null);
+  const dismissPanel = useCallback(() => {
+    setPanel(null);
+    panelTrigger.current?.focus();
+  }, []);
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [introActive, setIntroActive] = useState(false);
@@ -177,17 +185,20 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   useEffect(() => { setReady(true); setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (reading || event.defaultPrevented) return;
+      if (panel) {
+        if (event.key === "Escape") dismissPanel();
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return; // typing in the editor
-      if (reading) return; // the reader turns pages with the arrows and closes on Escape
-      if (event.defaultPrevented) return;
-      if (event.key === "Escape") { setPanel(null); setImmersed(false); setCountdown(null); stopIntro(); }
+      if (event.key === "Escape") { setImmersed(false); setCountdown(null); stopIntro(); }
       if (event.key === "ArrowRight") navigate(1);
       if (event.key === "ArrowLeft") navigate(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [navigate, stopIntro, reading]);
+  }, [navigate, stopIntro, reading, panel, dismissPanel]);
 
   useEffect(() => {
     const element = audioElement.current;
@@ -580,7 +591,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
         </div>
       </section>
 
-      {immersed && <section className="immersive-content" aria-label={piece.title} inert={reading}
+      {immersed && <section className="immersive-content" aria-label={piece.title} inert={reading || !!panel}
         onPointerDown={editing ? event => { if (event.target !== event.currentTarget) return; if (onVideoSide(event.clientX, event.currentTarget)) videoDrag(event); else roomDrag(event); } : undefined}
         onWheel={editing ? event => { if (event.target !== event.currentTarget) return; if (onVideoSide(event.clientX, event.currentTarget)) videoZoom(event); else roomZoom(event); } : undefined}>
         <button className="back-button" onClick={exit}><ArrowLeft size={16} /> back to the room</button>
@@ -592,9 +603,43 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
       </section>}
       {reading && <ScoreReader key={`score-${piece.id}`} src={piece.score!} title={piece.title} onClose={() => setScoreOpen(false)} />}
 
-      {panel && <section className="info-panel" aria-labelledby="panel-title"><button className="close-panel" aria-label="Close information" onClick={() => setPanel(null)}><X size={22} /></button><span className="piece-eyebrow">Alex GOODHART</span><h2 id="panel-title">{panel}</h2>{panel === "about" ? <p>Music for voices, pianos, and the spaces in between. Explore selected compositions by Alex Goodhart, each with a world of its own.</p> : panel === "learn" ? <><p>Move through the collection with your trackpad, the arrows below, or your keyboard. On a touch screen, swipe left or right.</p><p>Select a score or press play to step inside its world. Press Escape to return.</p></> : panel === "ideas" ? <p>What if a piece of music could become a place? These rooms explore that idea: a midnight sky, a candlelit chamber, and a living forest.</p> : <p>For performance and score inquiries, contact details will be added here. Original recordings and downloadable scores have not yet been provided.</p>}<button className="panel-return" onClick={() => setPanel(null)}>return to the music <ArrowRight size={16} /></button></section>}
+      {panel === "learn" && <section className="info-panel" aria-labelledby="panel-title">
+        <button className="close-panel" aria-label="Close information" onClick={dismissPanel} autoFocus><X size={22} /></button>
+        <span className="piece-eyebrow">Alex GOODHART</span><h2 id="panel-title">learn</h2>
+        <p>Move through the collection with your trackpad, the arrows below, or your keyboard. On a touch screen, swipe left or right.</p>
+        <p>Select a score or press play to step inside its world. Press Escape to return.</p>
+        <button className="panel-return" onClick={dismissPanel}>return to the music <ArrowRight size={16} /></button>
+      </section>}
+      {panel && panel !== "learn" && <section key={panel} className="info-panel portfolio-panel" aria-labelledby="panel-title">
+        <header className="portfolio-header">
+          <h2 id="panel-title">{panel}</h2>
+          <button className="close-panel" aria-label={`Close ${panel}`} onClick={dismissPanel} autoFocus><X size={22} /></button>
+        </header>
+        <div className="portfolio-content">
+          {panel === "about" && <AboutPanel />}
+          {panel === "ideas" && <IdeasPanel />}
+          {panel === "contact" && <ContactPanel />}
+          <button className="panel-return" onClick={dismissPanel}>return to the music <ArrowRight size={16} /></button>
+        </div>
+      </section>}
       <div className="room-glass" />
-      <aside className="glass-sidebar"><span className="sidebar-top">AG / MUSIC</span><nav aria-label="Main navigation">{["home", "about", "learn", "listen", "ideas", "contact"].map(item => <button key={item} className={(panel === item || (!panel && item === "listen")) ? "active" : ""} onClick={() => { if (item === "home") goHome(); else if (item === "listen") { exit(); setPanel(null); } else { setScoreOpen(false); setPanel(item); } }}>{item}</button>)}</nav><button className="monogram" aria-label="Alex Goodhart home" onClick={goHome}><img src="/media/site/logomark.webp" alt="" /></button><span className="sidebar-bottom">https://alexgoodh.art</span></aside>
+      <aside className="glass-sidebar">
+        <span className="sidebar-top">AG / MUSIC</span>
+        <nav aria-label="Main navigation">{navigationItems.map(item => {
+          const active = panel === item || (!panel && item === "listen");
+          return <button key={item} className={active ? "active" : ""} aria-current={active ? "true" : undefined} onClick={event => {
+            if (item === "home") goHome();
+            else if (item === "listen") { exit(); setPanel(null); }
+            else {
+              panelTrigger.current = event.currentTarget;
+              setScoreOpen(false);
+              setPanel(item);
+            }
+          }}>{item}</button>;
+        })}</nav>
+        <button className="monogram" aria-label="Alex Goodhart home" onClick={goHome}><img src="/media/site/logomark.webp" alt="" /></button>
+        <span className="sidebar-bottom">https://alexgoodh.art</span>
+      </aside>
       <footer className="room-footer" inert={reading}><div className="browse-controls"><button onClick={() => navigate(-1)} aria-label="Previous composition"><ArrowLeft size={25} strokeWidth={1} /></button><span>scroll</span><button onClick={() => navigate(1)} aria-label="Next composition"><ArrowRight size={25} strokeWidth={1} /></button><span className="browse-count">{String(selected + 1).padStart(2, "0")}<span> / {String(pieces.length).padStart(2, "0")}</span></span></div><div className="pagination" aria-label="Choose composition">{pieces.map((item, i) => <button key={i} className={i === selected ? "selected" : ""} aria-label={`Select ${item.title}`} aria-current={i === selected ? "true" : undefined} onClick={() => { selectPiece(i); exit(); setPanel(null); }} />)}</div></footer>
     </main>
   );

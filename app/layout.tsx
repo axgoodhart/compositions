@@ -1,7 +1,13 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { Afacad_Flux } from 'next/font/google'
 import { FirebaseAnalytics } from '@/components/firebase-analytics'
 import './globals.css'
+
+const afacadFlux = Afacad_Flux({
+  subsets: ['latin'],
+  variable: '--font-afacad-flux',
+})
 
 export const metadata: Metadata = {
   title: 'Alex Goodhart – Composition Gallery',
@@ -37,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={afacadFlux.variable}>
       <body>
         {children}
         {process.env.NEXT_PUBLIC_FIREBASE_HOSTING === '1'

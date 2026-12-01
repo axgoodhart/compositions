@@ -22,6 +22,8 @@ const aboutSections = [
         <Credits entries={[
           ["Boyer College, Center for the Arts", "Ph.D. in Music Composition", "2024 – hiatus"],
           ["San Francisco Conservatory of Music", "Master of Music", "2014 – 2016"],
+                    ["European American Music Alliance", "Composition Completion", "2016"],
+
           ["Temple University", "Bachelor of Arts in Music, Composition & Piano Performance", "2010 – 2014"],
         ]} />
     </>,
@@ -29,12 +31,10 @@ const aboutSections = [
   {
     title: "Experience",
     content: <>
-        <p className="portfolio-label">Artist & Educator</p>
         <h3>Composer <span>(Classical Concert Music)</span></h3>
-        <h4>Residencies</h4>
         <Credits entries={[
-          ["San Jose Chamber Orchestra", "", "2022 – 2024"],
-          ["Empire City Men's Chorus", "", "2019"],
+          ["San Jose Chamber Orchestra", "Composer in Residence", "2022 – 2024"],
+          ["Empire City Men's Chorus", "Composer in Residence", "2019"],
         ]} />
         <h4>Festivals</h4>
         <Credits entries={[
@@ -43,7 +43,6 @@ const aboutSections = [
           ["Oregon Bach Festival Composer's Symposium", "Eugene, OR", "2019"],
           ["Choral Chameleon Institute", "New York, NY", "2018"],
           ["Atlantic Music Festival", "Waterville, ME", "2017"],
-          ["European American Music Alliance", "Paris, FR", "2016"],
         ]} />
         <h3>Educator <span>(Music Theory & Composition, Piano Performance)</span></h3>
         <h4>Collegiate</h4>

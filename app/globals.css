@@ -6,7 +6,6 @@
     font-display: swap;
 }
 
-/* ==== RESET ==== */
 
 
 :root{
@@ -111,7 +110,6 @@ button:focus-visible {
                    .enter-button, .back-button, .score-button, .browse-controls, .page-tray) {
     --glass-pane: color-mix(in oklab, var(--glass-tint) var(--glass-opacity), transparent);
     color: #f3f6f8;
-    background: #3a444eeb;
     background:
         radial-gradient(90% 62% at 50% 116%, color-mix(in oklab, var(--glass-frost) 23%, transparent), transparent 74%),
         linear-gradient(180deg, color-mix(in oklab, var(--glass-pane) 70%, var(--glass-shade)), var(--glass-pane) 52%, color-mix(in oklab, var(--glass-pane) 94%, var(--glass-frost)));
@@ -204,7 +202,7 @@ button:focus-visible {
 }
 
 .player-title {
-    font-family:Warbler Variable;
+    font-family:'Tvorneido', serif;
     font-style: italic;
     font-size: 40px;
     line-height: 1;
@@ -242,7 +240,7 @@ button:focus-visible {
     max-width: 100%;
     padding-inline: 4px 8px;
     border-radius: 6px;
-    font: 500 12px/1.25 system-ui, sans-serif;
+    font: 500 12px/1.25 var(--font-afacad-flux), system-ui, sans-serif;
 }
 
 .movement-toggle svg {
@@ -434,7 +432,7 @@ button:focus-visible {
     padding: 8px 10px;
     border-radius: 8px;
     text-align: left;
-    font: 500 14px/1.35 system-ui, sans-serif;
+    font: 500 14px/1.35 var(--font-afacad-flux), system-ui, sans-serif;
 }
 
 .movement-toggle:hover,
@@ -475,7 +473,7 @@ button:focus-visible {
     border-radius: 8px;
     background: #3b2c30;
     color: #ffdbd3;
-    font: 500 12px/1.3 system-ui, sans-serif;
+    font: 500 12px/1.3 var(--font-afacad-flux), system-ui, sans-serif;
 }
 
 .player-bar:has(.player-list:not([hidden])) .player-error {
@@ -1056,6 +1054,7 @@ h1>span {
     border-radius: clamp(22px, 2.2vw, 30px);
     overflow-y: auto;
     animation: information-in .5s both;
+    backdrop-filter:blur(25px)brightness(.5) !important;
 }
 
 .info-panel h2 {
@@ -1378,7 +1377,7 @@ h1>span {
     --portfolio-top: clamp(68px, 11svh, 108px);
     --portfolio-bottom: 24px;
     --portfolio-gutter: clamp(16px, 4vw, 48px);
-    --portfolio-border: #e2e8ed39;
+    --portfolio-border: #e2e8eda2;
     --portfolio-muted: #c5ced5;
     inset: var(--portfolio-top) max(128px, 13%) auto max(24px, 10%);
     max-height: max(10rem, calc(100svh - var(--portfolio-top) - var(--portfolio-bottom)));
@@ -1386,7 +1385,6 @@ h1>span {
     flex-direction: column;
     padding: 0;
     overflow: hidden;
-    background-color: #222c36eb;
 }
 
 .player-out .info-panel.portfolio-panel {
@@ -1425,7 +1423,7 @@ h1>span {
     overscroll-behavior: contain;
     scrollbar-color: #a1aebc #29333d;
     padding: clamp(16px, 3vw, 32px) var(--portfolio-gutter);
-    font: 400 1rem/1.55 system-ui, sans-serif;
+    font: 400 1rem/1.55 var(--font-afacad-flux), system-ui, sans-serif;
     overflow-wrap: anywhere;
 }
 
@@ -1548,9 +1546,11 @@ h1>span {
 .portfolio-content h3 span {
     display: inline-block;
     color: var(--portfolio-muted);
-    font: 400 .875rem/1.5 system-ui, sans-serif;
+    font: 400 .875rem/1.5 var(--font-afacad-flux), system-ui, sans-serif;
 }
 
+.about-tabpanel h3 {opacity: .8;display:flex;gap: 10px;align-items:center;margin-left:-13px; font-size:33px;text-transform:uppercase; letter-spacing:-1.6px; justify-content:center;}
+.about-tabpanel h3 span {letter-spacing:0px !important;}
 .portfolio-credits {
     margin-block: 4px 14px;
 }
@@ -1572,7 +1572,6 @@ h1>span {
 .portfolio-skills dd,
 .portfolio-detail,
 .portfolio-years {
-    color: var(--portfolio-muted);
     font-size: .875rem;
 }
 
@@ -1653,7 +1652,7 @@ h1>span {
 .portfolio-verse section p {
     margin-top: 6px;
     white-space: pre-line;
-    font-family: Georgia, serif;
+    font-family: Tvorneido, serif;
 }
 
 .portfolio-project summary img {
@@ -1748,10 +1747,8 @@ h1>span {
 
 .info-panel.about-panel {
     --about-surface: #c5c1ba;
-    --about-tabbar: #3b4147;
     height: min(40rem, max(10rem, calc(100svh - var(--portfolio-top) - var(--portfolio-bottom))));
     overscroll-behavior: contain;
-    background: var(--about-tabbar);
 }
 
 .about-panel .portfolio-header {
@@ -1759,7 +1756,6 @@ h1>span {
     align-items: start;
     padding-block: clamp(16px, 2.5vw, 32px) 10px;
     border-bottom: 0;
-    background: linear-gradient(#585e64, #4f555b);
 }
 
 .about-panel .portfolio-header h2 {
@@ -1772,7 +1768,7 @@ h1>span {
 
 .about-panel .portfolio-header .portfolio-label {
     margin-top: 10px;
-    font-family: system-ui, sans-serif;
+    font-family: Jost, var(--font-afacad-flux), system-ui, sans-serif;
     user-select: text;
 }
 
@@ -1787,12 +1783,11 @@ h1>span {
 .about-content .portfolio-quotes {
     flex: 0 0 auto;
     margin: 0;
-    padding: clamp(8px, 2cqi, 16px) max(var(--portfolio-gutter), 9cqi);
-    background: linear-gradient(#4f555b, var(--about-tabbar));
+    padding: clamp(8px, 1.5cqi, 12px) max(var(--portfolio-gutter), 9cqi);
 }
 
 .about-content .portfolio-quotes blockquote {
-    font-size: clamp(1rem, 2cqi, 1.25rem);
+    font-size: clamp(.9rem, 1.2cqi, 1.15rem);
 }
 
 .about-tabs {
@@ -1801,7 +1796,6 @@ h1>span {
     align-items: end;
     gap: clamp(6px, 2cqi, 28px);
     padding-inline: var(--portfolio-gutter);
-    background: var(--about-tabbar);
 }
 
 .about-tabs button {
@@ -1810,17 +1804,20 @@ h1>span {
     border-radius: 16px 16px 0 0;
     color: #e2e6e8;
     font: 400 clamp(1.5rem, 3.6cqi, 2.65rem)/1.1 Tvorneido, Georgia, serif;
+    border-bottom: none;
+    z-index: 9999999999999999999;
+    transform: translateY(2px);
+
 }
 
 .about-tabs button[aria-selected="false"]:hover {
-    background-color: #ffffff10;
     color: #f4f6f7;
 }
 
 .about-tabs button[aria-selected="true"],
 .about-tabpanel {
-    color: var(--foreground);
-    background-color: var(--about-surface);
+            border: 2px solid var(--about-surface);
+            border-left:none;border-right:none;
 }
 
 .about-tabs button[aria-selected="true"]:focus-visible,
@@ -1830,8 +1827,8 @@ h1>span {
 }
 
 .about-tabpanel {
-    --portfolio-muted: #414340;
-    --portfolio-border: #22262235;
+    --portfolio-muted: #c4c7c3;
+    --portfolio-border: #a8afa8b5;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -1910,7 +1907,7 @@ h1>span {
     }
 
     .about-content .portfolio-quotes blockquote {
-        font-size: clamp(.875rem, 1.65cqi, 1rem);
+        font-size: clamp(.5rem, 1.25cqi, .81rem);
         line-height: 1.35;
     }
 

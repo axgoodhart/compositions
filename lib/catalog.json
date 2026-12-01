@@ -99,9 +99,9 @@
       "lines": [
         "Lorcanto"
       ],
-      "year": "2024–2025",
-      "ensemble": "voice and chamber orchestra",
-      "duration": "7 minutes",
+      "year": "2024–2026",
+      "ensemble": "soprano, mezzo-soprano, harp, bass clarinet, and strings",
+      "duration": "30 minutes",
       "cover": {
         "src": "/media/covers/lorcanto.png"
       },
@@ -683,7 +683,8 @@
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
       "audio": "/media/audio/i-journeys.mp3",
-      "players": 6
+      "players": 6,
+      "hidden": true
     },
     {
       "id": "ii-choices",
@@ -1207,10 +1208,9 @@
     },
     {
       "id": "on-a-river-no-where",
-      "title": "On a River No Where",
+      "title": "Rivers",
       "lines": [
-        "On a River",
-        "No Where"
+        "Rivers"
       ],
       "year": "2018",
       "ensemble": "flute and piano",
@@ -2211,26 +2211,25 @@
     },
     {
       "id": "falling-birds-virtual-messiaen",
-      "title": "Falling Birds (Virtual Messiaen)",
+      "title": "Falling Birds",
       "lines": [
-        "Falling Birds",
-        "(Virtual Messiaen)"
+        "Falling Birds"
       ],
       "year": "2013",
       "ensemble": "PureData",
-      "duration": "6 minutes",
       "cover": {
-        "src": "/media/covers/falling-birds-virtual-messiaen.png",
-        "size": "100% 115.796%",
-        "position": "53.208% 0%",
-        "filter": "sepia(0.16)"
+        "src": "/media/covers/falling.png",
+        "filter": "brightness(1.14)"
       },
       "room": {
         "color": "#0b0f17",
-        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+        "overlay": "linear-gradient(180deg,#e2dfd54d,#e2dfd50b)",
+        "video": "/media/rooms/falling-birds-virtual-messiaen-video.mp4"
       },
       "audio": "/media/audio/falling-birds-virtual-messiaen.mp3",
-      "players": 1
+      "players": 1,
+      "place": "Philadelphia",
+      "duration": "6 minutes"
     },
     {
       "id": "mouvement",
@@ -2550,8 +2549,8 @@
       "duration": "4 minutes",
       "cover": {
         "src": "/media/covers/flute-v-contrabass.webp",
-        "size": "100% 100.09%",
-        "position": "50% 87.894%"
+        "size": "161% 161.149%",
+        "position": "35.874% 47.208%"
       },
       "room": {
         "color": "#0b0f17",
@@ -2645,16 +2644,16 @@
         "Orchestra"
       ],
       "year": "2014–2024",
-      "place": "",
       "ensemble": "concert orchestra",
       "duration": "52 minutes",
       "cover": {
-        "src": "/media/covers/37.webp"
+        "src": "/media/covers/orchestra.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "unfinished",
@@ -2663,16 +2662,16 @@
         "Unfinished"
       ],
       "year": "2023",
-      "place": "",
       "ensemble": "solo piano",
       "duration": "18 minutes",
       "cover": {
-        "src": "/media/covers/31.webp"
+        "src": "/media/covers/unfinished.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "solo-piano",
@@ -2681,16 +2680,16 @@
         "Solo Piano"
       ],
       "year": "2021",
-      "place": "",
       "ensemble": "solo piano",
       "duration": "9 minutes",
       "cover": {
-        "src": "/media/covers/32.webp"
+        "src": "/media/covers/purgatorium.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "duet",
@@ -2699,16 +2698,16 @@
         "Duet"
       ],
       "year": "2010–2021",
-      "place": "",
       "ensemble": "flute and piano",
       "duration": "44 minutes",
       "cover": {
-        "src": "/media/covers/5.webp"
+        "src": "/media/covers/aviary.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "concerto",
@@ -2717,16 +2716,16 @@
         "Concerto"
       ],
       "year": "2012–2020",
-      "place": "",
       "ensemble": "piano, strings",
       "duration": "18 minutes",
       "cover": {
-        "src": "/media/covers/42.webp"
+        "src": "/media/covers/concerto.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "sextet",
@@ -2735,16 +2734,16 @@
         "Sextet"
       ],
       "year": "2020",
-      "place": "",
       "ensemble": "2 vln, vla, 2 vlc, piano",
       "duration": "7 minutes",
       "cover": {
-        "src": "/media/covers/30.webp"
+        "src": "/media/covers/i-journeys.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "choral",
@@ -2757,7 +2756,7 @@
       "ensemble": "SATB chorus",
       "duration": "14 minutes",
       "cover": {
-        "src": "/media/covers/38.webp"
+        "src": "/media/covers/the-return.webp"
       },
       "room": {
         "color": "#0b0f17",
@@ -2771,16 +2770,16 @@
         "Piano"
       ],
       "year": "2019",
-      "place": "",
       "ensemble": "two pianos",
       "duration": "7 minutes",
       "cover": {
-        "src": "/media/covers/999.webp"
+        "src": "/media/covers/piano.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "chamber",
@@ -2789,16 +2788,16 @@
         "Chamber"
       ],
       "year": "2011–2018",
-      "place": "",
       "ensemble": "2 tpt, horn, trombone, tuba",
       "duration": "31 minutes",
       "cover": {
-        "src": "/media/covers/999.webp"
+        "src": "/media/covers/piano.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "solo",
@@ -2807,16 +2806,16 @@
         "Solo"
       ],
       "year": "2015–2017",
-      "place": "",
       "ensemble": "solo piano",
       "duration": "20 minutes",
       "cover": {
-        "src": "/media/covers/999.webp"
+        "src": "/media/covers/piano.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "the-raven-cantata",
@@ -2826,16 +2825,16 @@
         "Cantata"
       ],
       "year": "2016",
-      "place": "",
       "ensemble": "bar, SATB, pno, strings",
       "duration": "23 minutes",
       "cover": {
-        "src": "/media/covers/39.webp"
+        "src": "/media/covers/raven.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "electronic",
@@ -2844,16 +2843,16 @@
         "Electronic"
       ],
       "year": "2014",
-      "place": "",
       "ensemble": "narrator, choir, Metasynth, PureData",
       "duration": "6 minutes",
       "cover": {
-        "src": "/media/covers/999.webp"
+        "src": "/media/covers/piano.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "digital-and-scoring",
@@ -2863,16 +2862,16 @@
         "Scoring"
       ],
       "year": "2013–2014",
-      "place": "",
       "ensemble": "virtual orchestra",
       "duration": "11 minutes",
       "cover": {
-        "src": "/media/covers/999.webp"
+        "src": "/media/covers/piano.webp"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     }
   ]
 }

@@ -1750,6 +1750,7 @@ h1>span {
     --about-surface: #c5c1ba;
     --about-tabbar: #3b4147;
     height: min(40rem, max(10rem, calc(100svh - var(--portfolio-top) - var(--portfolio-bottom))));
+    overscroll-behavior: contain;
     background: var(--about-tabbar);
 }
 
@@ -1780,7 +1781,7 @@ h1>span {
     flex: 1 1 auto;
     flex-direction: column;
     padding: 0;
-    scrollbar-color: #777c80 var(--about-surface);
+    overflow: clip;
 }
 
 .about-content .portfolio-quotes {
@@ -1795,9 +1796,6 @@ h1>span {
 }
 
 .about-tabs {
-    position: sticky;
-    top: 0;
-    z-index: 1;
     display: flex;
     flex: 0 0 auto;
     align-items: end;
@@ -1834,7 +1832,11 @@ h1>span {
 .about-tabpanel {
     --portfolio-muted: #414340;
     --portfolio-border: #22262235;
-    flex: 1 0 auto;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: #777c80 var(--about-surface);
     padding: clamp(18px, 3cqi, 36px) var(--portfolio-gutter);
 }
 
@@ -1882,6 +1884,39 @@ h1>span {
     .about-tabs button {
         padding-inline: 2px;
         font-size: clamp(.875rem, 5.2cqi, 1.5rem);
+    }
+}
+
+@media(max-height:700px) {
+    .info-panel.about-panel {
+        --portfolio-top: 16px;
+    }
+
+    .about-panel .portfolio-header {
+        padding-block: 12px 4px;
+    }
+
+    .about-panel .portfolio-header h2 {
+        font-size: clamp(1.55rem, 4vw, 3.25rem);
+    }
+
+    .about-panel .portfolio-header .portfolio-label {
+        margin-top: 5px;
+    }
+
+    .about-content .portfolio-quotes {
+        gap: 12px;
+        padding-block: 12px;
+    }
+
+    .about-content .portfolio-quotes blockquote {
+        font-size: clamp(.875rem, 1.65cqi, 1rem);
+        line-height: 1.35;
+    }
+
+    .about-content .portfolio-quotes figcaption {
+        margin-top: 4px;
+        font-size: .75rem;
     }
 }
 

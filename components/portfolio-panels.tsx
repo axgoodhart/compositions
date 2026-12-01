@@ -83,16 +83,6 @@ const aboutSections = [
 export function AboutPanel({ onClose }: { onClose: () => void }) {
   const id = useId();
   const [activeTab, setActiveTab] = useState(0);
-  const content = useRef<HTMLDivElement>(null);
-  const quotes = useRef<HTMLDivElement>(null);
-
-  const selectTab = (index: number) => {
-    if (index === activeTab) return;
-    if (content.current && quotes.current) {
-      content.current.scrollTop = Math.min(content.current.scrollTop, quotes.current.offsetHeight);
-    }
-    setActiveTab(index);
-  };
 
   const handleTabKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     const count = aboutSections.length;
@@ -105,7 +95,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
       default: return;
     }
     event.preventDefault();
-    selectTab(next);
+    setActiveTab(next);
     event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=tab]")[next]?.focus({ preventScroll: true });
   };
 
@@ -117,8 +107,8 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
       </div>
       <button className="close-panel" aria-label="Close about" onClick={onClose} autoFocus><X size={22} /></button>
     </header>
-    <div className="portfolio-content about-content" ref={content}>
-      <div className="portfolio-quotes" ref={quotes}>
+    <div className="portfolio-content about-content">
+      <div className="portfolio-quotes">
         <figure>
           <blockquote>“Alex is capable, extremely intelligent, scary creative.”</blockquote>
           <figcaption>Doug Arthur <span>· Transform Consulting</span></figcaption>
@@ -132,7 +122,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
         {aboutSections.map(({ title }, index) => <button
           key={title} type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-section-${index}`}
           aria-selected={index === activeTab} tabIndex={index === activeTab ? 0 : -1} onClick={event => {
-            selectTab(index);
+            setActiveTab(index);
             event.currentTarget.focus({ preventScroll: true });
           }}
         >{title}</button>)}

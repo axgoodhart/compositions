@@ -1,7 +1,7 @@
 {
   "settings": {
     "introCooldownHours": 0,
-    "homeId": "piano-concerto",
+    "homeId": "sonnets-from-the-drain",
     "galleryImage": "/media/site/gallery.png"
   },
   "compositions": [
@@ -1986,9 +1986,9 @@
         "Sonnets from",
         "the Drain"
       ],
-      "year": "2015–2023",
+      "year": "2015–2022",
       "ensemble": "baritenor, two pianos",
-      "duration": "16 minutes",
+      "duration": "6 mvts. - 23 minutes",
       "cover": {
         "src": "/media/covers/sonnets-from-the-drain.png",
         "size": "100% 100.09%",
@@ -1996,11 +1996,21 @@
       },
       "room": {
         "color": "#0b0f17",
-        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+        "overlay": "linear-gradient(0deg,#413258ff,#41325826)",
+        "src": "/media/rooms/sonnets-from-the-drain.webp",
+        "position": "50% 100%",
+        "filter": "brightness(0.32) saturate(1.04) blur(6.5px)"
       },
-      "audio": "/media/audio/sonnets-from-the-drain.mp3",
+      "audio": "/media/audio/sonnets-from-the-drain.m4a",
       "score": "/media/scores/sonnets-from-the-drain.pdf",
-      "players": 3
+      "players": 3,
+      "movements": [
+        {
+          "title": "I. Of Midnight",
+          "start": 0
+        }
+      ],
+      "place": "San Francisco"
     },
     {
       "id": "prelude-and-gigue",
@@ -2218,7 +2228,7 @@
       "year": "2013",
       "ensemble": "PureData",
       "cover": {
-        "src": "/media/covers/falling.png",
+        "src": "/media/covers/falling-birds-virtual-messiaen.png",
         "filter": "brightness(1.14)"
       },
       "room": {
@@ -2752,7 +2762,6 @@
         "Choral"
       ],
       "year": "2018–2020",
-      "place": "",
       "ensemble": "SATB chorus",
       "duration": "14 minutes",
       "cover": {
@@ -2761,7 +2770,8 @@
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      }
+      },
+      "hidden": true
     },
     {
       "id": "piano",

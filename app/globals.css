@@ -1,3 +1,11 @@
+@font-face {
+    font-family: Tvorneido;
+    src: url('/fonts/TvorneidoXander.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
 /* ==== RESET ==== */
 
 
@@ -64,7 +72,7 @@ button {
     --accent: #dbe997;
     --border: #ffffff40;
     --ring: #777975;
-    font-family: Tvorneido;
+    font-family: Tvorneido, serif;
     font-weight:600;
     color-scheme: light;
 }

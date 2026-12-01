@@ -25,7 +25,7 @@ export const coverFonts: FontFamily[] = [
   { family: "Josefin Sans", weight: 200, style: "sans", weights: [100, 200, 300, 400, 500, 600, 700], italics: true },
 ];
 
-// ==== COMPOSITIONS ==== one design idea each; styles / cases narrow the font and title case to what suits it (missing = any). Drawn in app/api/cover/route.tsx
+// ==== COMPOSITIONS ==== one design idea each; styles / cases narrow the font and title case to what suits it (missing = any). Drawn in app/api/cover/route.dev.tsx
 export type TextCase = "as-is" | "upper" | "lower";
 export type LayoutId = "ink" | "mark" | "band" | "corner" | "veil" | "rule" | "colossus" | "signature" | "spine" | "split" | "frame" | "scale" | "whisper" | "column" | "ledger" | "plaque" | "inverse" | "tracking";
 export type Layout = { id: LayoutId; styles?: FontStyle[]; cases?: TextCase[] };

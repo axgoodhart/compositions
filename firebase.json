@@ -1,15 +1,19 @@
 {
   "hosting": {
-    "public": ".next/server/app",
+    "site": "comp-browser",
+    "public": "out",
+    "predeploy": "npm --prefix \"$PROJECT_DIR\" run build:hosting",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
     ],
-    "rewrites": [
+    "headers": [
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/media/rooms/html/**",
+        "headers": [
+          { "key": "Content-Security-Policy", "value": "sandbox allow-scripts" }
+        ]
       }
     ]
   }

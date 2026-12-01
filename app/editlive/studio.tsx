@@ -1,6 +1,6 @@
 "use client";
 // The cover studio: a generated cover becomes a document edited in place on the stage, with its text, fonts and colours in a panel beside it,
-// random proposals to start from and saved variants to come back to. Documents and rendering live in lib/cover-doc.ts and app/api/cover/route.tsx.
+// random proposals to start from and saved variants to come back to. Documents and rendering live in lib/cover-doc.ts and app/api/cover/route.dev.tsx.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Plus, Shuffle, Trash2, X } from "lucide-react";
 import type { Composition } from "@/lib/compositions";

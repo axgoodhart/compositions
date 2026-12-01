@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { FirebaseAnalytics } from '@/components/firebase-analytics'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -39,7 +40,9 @@ export default function RootLayout({
     <html lang="en">
       <body>
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.NEXT_PUBLIC_FIREBASE_HOSTING === '1'
+          ? <FirebaseAnalytics />
+          : process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )

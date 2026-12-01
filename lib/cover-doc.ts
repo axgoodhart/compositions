@@ -1,5 +1,5 @@
 // A generated cover as an editable document: a sheet colour, the logomark, flat shapes and text boxes, all in cover pixels (1000 × 1294).
-// Compositions in app/api/cover/route.tsx produce these; the studio in app/editlive/studio.tsx edits them; the route renders them.
+// Compositions in app/api/cover/route.dev.tsx produce these; the studio in app/editlive/studio.tsx edits them; the route renders them.
 import type { Palette, TextCase } from "./cover-looks";
 
 export type Align = "left" | "center" | "right";

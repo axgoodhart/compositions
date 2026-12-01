@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:hosting": "NEXT_PUBLIC_FIREBASE_HOSTING=1 next build",
     "start": "next start",
     "media": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/organize-media.ts"
   },

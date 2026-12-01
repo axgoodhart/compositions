@@ -9,6 +9,7 @@ Everything a composition shows on the page lives in one data file, [lib/catalog.
 | I want to… | Go here |
 | --- | --- |
 | Open the site and work on it | [Start the site](#start-the-site) |
+| Publish the gallery to Firebase | [Publish the gallery](#publish-the-gallery) |
 | Change anything on a piece | [The editor](#the-editor) |
 | Make the video end on the room without a visible cut | [Matching the video to the room](#matching-the-video-to-the-room) |
 | Add a brand-new composition | [Add a composition](#add-a-composition) |
@@ -49,6 +50,16 @@ npm run dev
 ```sh
 npm install
 ```
+
+## Publish the gallery
+
+With the Firebase CLI installed and signed in, run this from the project folder.
+
+```sh
+firebase deploy --only hosting:comp-browser --project alexgoodart
+```
+
+Firebase builds a fresh static copy in `out/`, including the files from `public/`, and publishes it to [comp-browser.web.app](https://comp-browser.web.app/). To publish edits from the local editor, save them before deploying.
 
 ## The editor
 
@@ -237,7 +248,7 @@ Everything tunable lives in `lib/cover-looks.ts`:
 | Block | What it does |
 | --- | --- |
 | `coverFonts` | One line per family: Google Fonts name, default weight and italic, a `style` tag (`italic`, `didone`, `display`, `caps`, `sans`), the weights the family offers and whether it has italics. Add or delete lines freely. |
-| `coverLayouts` | The eighteen compositions, each with the font styles and title cases that suit it. Each is a `case` in `compose()` in `app/api/cover/route.tsx`, placing text boxes, shapes and the mark into a document; its own choices (which edge, how big a crop, which corner) come from the cover's variant seed. |
+| `coverLayouts` | The eighteen compositions, each with the font styles and title cases that suit it. Each is a `case` in `compose()` in `app/api/cover/route.dev.tsx`, placing text boxes, shapes and the mark into a document; its own choices (which edge, how big a crop, which corner) come from the cover's variant seed. |
 | `coverPalettes` | One line per palette: background, title ink, mark tint, band colour (also the accent) and the type colour on the band. |
 | `allowedStyles`, `allowedLayouts`, `allowedPalettes`, `allowedCases` | Leave empty to use everything, or list what the generator may use, e.g. `allowedStyles = ["italic", "didone"]`. |
 

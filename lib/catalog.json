@@ -58,7 +58,7 @@
         "overlay": "radial-gradient(ellipse at 70% 32%,#55707575,transparent 35%),radial-gradient(ellipse at 30% 70%,#41365680,transparent 50%)",
         "color": "#070d19"
       },
-      "score": "/media/scores/Goodhart - OF MIDNIGHT.pdf",
+      "score": "/media/scores/midnight.pdf",
       "hidden": true
     },
     {
@@ -84,7 +84,7 @@
         "overlay": "linear-gradient(90deg,#00000080,#00000013)"
       },
       "intro": {
-        "src": "/media/intros/der_httpss.mj.run0_3SY_0wRKg_--ar_256143_--bs_2_--motion_high_4d67b471-7a2a-4ac7-974a-32a72addc811_0.mp4",
+        "src": "/media/intros/mountain.mp4",
         "play": 3.3333333333333335,
         "filter": "brightness(0.52)",
         "speed": 1.2,
@@ -109,7 +109,7 @@
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
-      "score": "/media/scores/lorcanto-selections.pdf",
+      "score": "/media/scores/lorcanto.pdf",
       "players": 26
     },
     {
@@ -129,10 +129,30 @@
       },
       "room": {
         "color": "#0b0f17",
-        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+        "overlay": "linear-gradient(180deg,#000000f5,#00000025)",
+        "src": "/media/rooms/divided.png",
+        "position": "50% 51.056%"
       },
-      "score": "/media/scores/divided-i-iii.pdf",
-      "players": 100
+      "score": "/media/scores/divided.pdf",
+      "players": 100,
+      "movements": [
+        {
+          "title": "Overture",
+          "audio": "/media/audio/divided-movement-1.m4a"
+        },
+        {
+          "title": "Duetto Lontano",
+          "audio": "/media/audio/divided-movement-1.m4a"
+        },
+        {
+          "title": "Circoscherzo",
+          "audio": "/media/audio/divided-movement-3.m4a"
+        },
+        {
+          "title": "Manifesto",
+          "audio": "/media/audio/divided-movement-4.mp3"
+        }
+      ]
     },
     {
       "id": "serenade-for-strings",
@@ -322,7 +342,7 @@
       "ensemble": "solo piano",
       "duration": "7 minutes",
       "cover": {
-        "src": "/media/covers/generated/classical-suite-5427debb.webp",
+        "src": "/media/covers/classical-suite.webp",
         "doc": {
           "v": 1,
           "sheet": "#4a1d21",
@@ -436,13 +456,14 @@
             "font": "Spectral:300:i",
             "case": "as-is"
           }
-        }
+        },
+        "size": "104.674% 100%",
+        "position": "51.254% 100%"
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
-      "audio": "/media/audio/piano-sonata.mp3",
       "players": 1,
       "hidden": true
     },
@@ -456,15 +477,32 @@
       "ensemble": "solo cello with voice",
       "duration": "13 minutes",
       "cover": {
-        "src": "/media/covers/erosions.webp"
+        "src": "/media/covers/erosions.webp",
+        "size": "101.55% 100%",
+        "position": "54.573% 50%"
       },
       "room": {
         "color": "#0b0f17",
-        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+        "overlay": "linear-gradient(90deg,#180112ff,#18011226)",
+        "src": "/media/rooms/erosions.png",
+        "filter": "brightness(1.1) contrast(0.52) grayscale(0.28)"
       },
-      "audio": "/media/audio/erosions.mp3",
       "score": "/media/scores/erosions.pdf",
-      "hidden": false
+      "hidden": false,
+      "movements": [
+        {
+          "title": "I. loved me instead",
+          "audio": "/media/audio/erosions-movement-1.mp3"
+        },
+        {
+          "title": "II. the pink chair",
+          "audio": "/media/audio/erosions-movement-2.mp3"
+        },
+        {
+          "title": "III. ",
+          "audio": "/media/audio/erosions-movement-3.mp3"
+        }
+      ]
     },
     {
       "id": "purgatorium",
@@ -504,10 +542,10 @@
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a344700,transparent 60%)",
         "filter": "brightness(0.34) saturate(0.92) blur(7px)",
-        "src": "/media/rooms/Screenshot-2026-11-27-at-1.33.20-PM-2.png"
+        "src": "/media/rooms/aviary.png"
       },
       "audio": "/media/audio/aviary.mp3",
-      "score": "/media/scores/Goodhart - Aviary Variations.pdf",
+      "score": "/media/scores/aviary.pdf",
       "players": 2
     },
     {
@@ -520,7 +558,7 @@
       "ensemble": "piano, strings",
       "duration": "10 minutes",
       "cover": {
-        "src": "/media/library/piano-concerto.png",
+        "src": "/media/covers/piano-concerto.png",
         "doc": {
           "v": 1,
           "sheet": "#647296",
@@ -649,23 +687,103 @@
     },
     {
       "id": "ii-choices",
-      "title": "Piano Sextet ii. choices",
+      "title": "Piano Sextet",
       "lines": [
-        "Piano Sextet",
-        "ii. choices"
+        "Piano",
+        "Sextet"
       ],
-      "year": "2020",
       "ensemble": "2 vln, vla, 2 vlc, piano",
-      "duration": "7 minutes",
       "cover": {
-        "src": "/media/covers/ii-choices.webp"
+        "src": "/media/covers/ii-choices.webp",
+        "doc": {
+          "v": 1,
+          "sheet": "#000000",
+          "mark": {
+            "w": 1403,
+            "color": "#181816",
+            "tone": "mark",
+            "x": -161,
+            "y": -881
+          },
+          "shapes": [
+            {
+              "id": "rule",
+              "x": 60,
+              "y": 815,
+              "w": 880,
+              "h": 2,
+              "fill": "#2b2a26",
+              "tone": "ink"
+            }
+          ],
+          "texts": [
+            {
+              "id": "title",
+              "role": "title",
+              "text": "P I A N O\nSextet",
+              "font": "Prata:400:n",
+              "size": 208,
+              "lineHeight": 1,
+              "tracking": 0,
+              "textCase": "upper",
+              "color": "#a19872",
+              "tone": "ink",
+              "x": 53,
+              "y": 875,
+              "w": 917,
+              "h": 416,
+              "align": "left",
+              "valign": "top"
+            },
+            {
+              "id": "sub",
+              "role": "sub",
+              "text": "",
+              "font": "Libre Bodoni:500:i",
+              "size": 70,
+              "lineHeight": 1.1,
+              "tracking": 0,
+              "textCase": "as-is",
+              "color": "#2b2a26",
+              "tone": "ink",
+              "x": 112,
+              "y": 1181,
+              "w": 14,
+              "h": 77,
+              "align": "left",
+              "valign": "top"
+            }
+          ],
+          "from": {
+            "layout": "rule",
+            "variant": "485",
+            "palette": "linen",
+            "font": "Libre Bodoni:500:i",
+            "case": "as-is"
+          }
+        }
       },
       "room": {
-        "color": "#0b0f17",
-        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+        "color": "#000000",
+        "overlay": "radial-gradient(ellipse at center,transparent 40%,#e5a448ff)",
+        "src": "/media/rooms/ii-choices.png",
+        "zoom": 3.2,
+        "position": "100% 78.673%",
+        "filter": "brightness(0.2) contrast(0.64) saturate(2) sepia(0.62) blur(6.5px)"
       },
-      "audio": "/media/audio/i-journeys.mp3",
-      "players": 6
+      "players": 6,
+      "duration": "ongoing",
+      "year": "ongoing",
+      "movements": [
+        {
+          "title": "I. Journeys",
+          "audio": "/media/audio/ii-choices-movement-1.mp3"
+        },
+        {
+          "title": "II. Choices",
+          "audio": "/media/audio/ii-choices-movement-2.mp3"
+        }
+      ]
     },
     {
       "id": "cold-mountain-songs",
@@ -681,7 +799,7 @@
       "cover": {
         "src": "/media/covers/cold-mountain-songs.png",
         "size": "100% 116.658%",
-        "position": "29.19% 4.761%",
+        "position": "29.19% 5.017%",
         "filter": "contrast(1.04) saturate(0)"
       },
       "room": {
@@ -788,7 +906,7 @@
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
       "audio": "/media/audio/kyrie.mp3",
-      "score": "/media/scores/Goodhart - Kyrie for Double Choir.pdf",
+      "score": "/media/scores/kyrie.pdf",
       "players": 20
     },
     {
@@ -948,7 +1066,7 @@
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
       "audio": "/media/audio/magnet-sky.mp3",
-      "score": "/media/scores/Goodhart - Magnet Sky.pdf",
+      "score": "/media/scores/magnet-sky.pdf",
       "players": 60
     },
     {
@@ -991,9 +1109,22 @@
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
-      "audio": "/media/audio/a-doggone-symphony.mp3",
       "score": "/media/scores/a-doggone-symphony.pdf",
-      "players": 50
+      "players": 50,
+      "movements": [
+        {
+          "title": "I. White Winged",
+          "audio": "/media/audio/a-doggone-symphony-movement-1.mp3"
+        },
+        {
+          "title": "II. Night Hymnal",
+          "audio": "/media/audio/a-doggone-symphony-movement-2.mp3"
+        },
+        {
+          "title": "III. Double Golden",
+          "audio": "/media/audio/a-doggone-symphony-movement-3.mp3"
+        }
+      ]
     },
     {
       "id": "mikrokosmos-suite-for-brass",
@@ -1197,7 +1328,7 @@
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
       "audio": "/media/audio/vexations-a-nightmare-for-orchestra.mp3",
-      "score": "/media/scores/Goodhart - Vexations v3.pdf",
+      "score": "/media/scores/vexations-a-nightmare-for-orchestra.pdf",
       "players": 60
     },
     {
@@ -1290,7 +1421,7 @@
         "src": "/media/covers/three-piano-preludes.webp",
         "doc": {
           "v": 1,
-          "sheet": "#ffffff",
+          "sheet": "#808080",
           "mark": {
             "w": 760,
             "color": "#a9a9a9",
@@ -1303,25 +1434,25 @@
             {
               "id": "title",
               "role": "title",
-              "text": "Three Piano\nPreludes",
+              "text": "preludes",
               "font": "Playfair Display:600:i",
               "size": 150,
               "lineHeight": 1,
               "tracking": 0,
               "textCase": "lower",
-              "color": "#15161a",
+              "color": "#ebefff",
               "tone": "ink",
               "x": 60,
               "y": 70,
-              "w": 762,
-              "h": 300,
+              "w": 566,
+              "h": 150,
               "align": "left",
               "valign": "top"
             },
             {
               "id": "sub",
               "role": "sub",
-              "text": "for solo piano",
+              "text": "no. I–III",
               "font": "Playfair Display:600:i",
               "size": 75,
               "lineHeight": 1.1,
@@ -1329,10 +1460,27 @@
               "textCase": "as-is",
               "color": "#15161a",
               "tone": "ink",
-              "x": 60,
-              "y": 384,
-              "w": 458,
+              "x": 458,
+              "y": 229,
+              "w": 286,
               "h": 83,
+              "align": "left",
+              "valign": "top"
+            },
+            {
+              "id": "text-mx3xxdzv",
+              "role": "other",
+              "text": "for solo piano",
+              "font": "Playfair Display:600:n",
+              "size": 37,
+              "lineHeight": 1.1,
+              "tracking": 0,
+              "textCase": "as-is",
+              "color": "#ebefff",
+              "x": 729,
+              "y": 1220,
+              "w": 232,
+              "h": 41,
               "align": "left",
               "valign": "top"
             }
@@ -1344,16 +1492,14 @@
             "font": "Playfair Display:600:i",
             "case": "lower"
           }
-        },
-        "size": "100% 100.08%",
-        "position": "50% 93.059%"
+        }
       },
       "room": {
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
       "audio": "/media/audio/three-piano-preludes.mp3",
-      "score": "/media/scores/Goodhart - Piano Preludes, Vol 1.pdf",
+      "score": "/media/scores/three-piano-preludes.pdf",
       "players": 1
     },
     {
@@ -1853,7 +1999,7 @@
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
       "audio": "/media/audio/sonnets-from-the-drain.mp3",
-      "score": "/media/scores/sonnets-from-the-drain-selections.pdf",
+      "score": "/media/scores/sonnets-from-the-drain.pdf",
       "players": 3
     },
     {
@@ -1948,59 +2094,70 @@
         "src": "/media/covers/une-histoire-illustree.webp",
         "doc": {
           "v": 1,
-          "sheet": "#1f2a22",
+          "sheet": "#436050",
           "mark": {
-            "w": 700,
-            "color": "#2f3d32",
-            "tone": "mark",
-            "x": 500,
-            "y": 200
+            "w": 210,
+            "color": "#dad8c3",
+            "tone": "ink",
+            "x": 395,
+            "y": 146
           },
-          "shapes": [],
+          "shapes": [
+            {
+              "id": "frame",
+              "x": 56,
+              "y": 56,
+              "w": 888,
+              "h": 1182,
+              "stroke": "#15161a",
+              "strokeWidth": 2,
+              "tone": "ink"
+            }
+          ],
           "texts": [
             {
               "id": "title",
               "role": "title",
               "text": "Une histoire\nillustrée",
-              "font": "Cormorant Infant:500:n",
-              "size": 34,
-              "lineHeight": 1.3,
-              "tracking": 0.2,
-              "textCase": "upper",
-              "color": "#e6e1cf",
+              "font": "Italiana:400:n",
+              "size": 120,
+              "lineHeight": 1.1,
+              "tracking": 0,
+              "textCase": "as-is",
+              "color": "#ffffff",
               "tone": "ink",
-              "x": 60,
-              "y": 60,
-              "w": 307,
-              "h": 88,
-              "align": "left",
+              "x": 200,
+              "y": 515,
+              "w": 601,
+              "h": 264,
+              "align": "center",
               "valign": "top"
             },
             {
               "id": "sub",
               "role": "sub",
               "text": "for chamber orchestra",
-              "font": "Cormorant Infant:500:n",
-              "size": 100,
+              "font": "Italiana:400:n",
+              "size": 36,
               "lineHeight": 1,
-              "tracking": 0,
-              "textCase": "as-is",
-              "color": "#e6e1cf",
-              "tone": "band",
-              "x": 60,
-              "y": 1124,
-              "w": 881,
-              "h": 100,
-              "align": "left",
+              "tracking": 0.25,
+              "textCase": "upper",
+              "color": "#d6d499",
+              "tone": "ink",
+              "x": 193,
+              "y": 1163,
+              "w": 619,
+              "h": 36,
+              "align": "center",
               "valign": "top"
             }
           ],
           "from": {
-            "layout": "inverse",
-            "variant": "973",
-            "palette": "moss",
-            "font": "Cormorant Infant:500:n",
-            "case": "upper"
+            "layout": "frame",
+            "variant": "657",
+            "palette": "chalk",
+            "font": "Italiana:400:n",
+            "case": "as-is"
           }
         }
       },
@@ -2008,7 +2165,6 @@
         "color": "#0b0f17",
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
-      "audio": "/media/audio/une-histoire-illustree.mp3",
       "score": "/media/scores/une-histoire-illustree.pdf",
       "players": 15
     },
@@ -2030,7 +2186,7 @@
         "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
       },
       "audio": "/media/audio/altar-of-creation.mp3",
-      "score": "/media/scores/Goodhart - Altar of Creation.pdf",
+      "score": "/media/scores/altar-of-creation.pdf",
       "players": 1
     },
     {
@@ -2481,6 +2637,242 @@
       },
       "audio": "/media/audio/moods-for-cello-and-piano.mp3",
       "players": 2
+    },
+    {
+      "id": "orchestra",
+      "title": "Orchestra",
+      "lines": [
+        "Orchestra"
+      ],
+      "year": "2014–2024",
+      "place": "",
+      "ensemble": "concert orchestra",
+      "duration": "52 minutes",
+      "cover": {
+        "src": "/media/covers/37.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "unfinished",
+      "title": "Unfinished",
+      "lines": [
+        "Unfinished"
+      ],
+      "year": "2023",
+      "place": "",
+      "ensemble": "solo piano",
+      "duration": "18 minutes",
+      "cover": {
+        "src": "/media/covers/31.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "solo-piano",
+      "title": "Solo Piano",
+      "lines": [
+        "Solo Piano"
+      ],
+      "year": "2021",
+      "place": "",
+      "ensemble": "solo piano",
+      "duration": "9 minutes",
+      "cover": {
+        "src": "/media/covers/32.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "duet",
+      "title": "Duet",
+      "lines": [
+        "Duet"
+      ],
+      "year": "2010–2021",
+      "place": "",
+      "ensemble": "flute and piano",
+      "duration": "44 minutes",
+      "cover": {
+        "src": "/media/covers/5.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "concerto",
+      "title": "Concerto",
+      "lines": [
+        "Concerto"
+      ],
+      "year": "2012–2020",
+      "place": "",
+      "ensemble": "piano, strings",
+      "duration": "18 minutes",
+      "cover": {
+        "src": "/media/covers/42.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "sextet",
+      "title": "Sextet",
+      "lines": [
+        "Sextet"
+      ],
+      "year": "2020",
+      "place": "",
+      "ensemble": "2 vln, vla, 2 vlc, piano",
+      "duration": "7 minutes",
+      "cover": {
+        "src": "/media/covers/30.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "choral",
+      "title": "Choral",
+      "lines": [
+        "Choral"
+      ],
+      "year": "2018–2020",
+      "place": "",
+      "ensemble": "SATB chorus",
+      "duration": "14 minutes",
+      "cover": {
+        "src": "/media/covers/38.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "piano",
+      "title": "Piano",
+      "lines": [
+        "Piano"
+      ],
+      "year": "2019",
+      "place": "",
+      "ensemble": "two pianos",
+      "duration": "7 minutes",
+      "cover": {
+        "src": "/media/covers/999.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "chamber",
+      "title": "Chamber",
+      "lines": [
+        "Chamber"
+      ],
+      "year": "2011–2018",
+      "place": "",
+      "ensemble": "2 tpt, horn, trombone, tuba",
+      "duration": "31 minutes",
+      "cover": {
+        "src": "/media/covers/999.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "solo",
+      "title": "Solo",
+      "lines": [
+        "Solo"
+      ],
+      "year": "2015–2017",
+      "place": "",
+      "ensemble": "solo piano",
+      "duration": "20 minutes",
+      "cover": {
+        "src": "/media/covers/999.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "the-raven-cantata",
+      "title": "The Raven Cantata",
+      "lines": [
+        "The Raven",
+        "Cantata"
+      ],
+      "year": "2016",
+      "place": "",
+      "ensemble": "bar, SATB, pno, strings",
+      "duration": "23 minutes",
+      "cover": {
+        "src": "/media/covers/39.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "electronic",
+      "title": "Electronic",
+      "lines": [
+        "Electronic"
+      ],
+      "year": "2014",
+      "place": "",
+      "ensemble": "narrator, choir, Metasynth, PureData",
+      "duration": "6 minutes",
+      "cover": {
+        "src": "/media/covers/999.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
+    },
+    {
+      "id": "digital-and-scoring",
+      "title": "Digital & Scoring",
+      "lines": [
+        "Digital &",
+        "Scoring"
+      ],
+      "year": "2013–2014",
+      "place": "",
+      "ensemble": "virtual orchestra",
+      "duration": "11 minutes",
+      "cover": {
+        "src": "/media/covers/999.webp"
+      },
+      "room": {
+        "color": "#0b0f17",
+        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+      }
     }
   ]
 }

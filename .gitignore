@@ -24,3 +24,4 @@ yarn-error.log*
 *.tsbuildinfo
 .vercel
 *.tmp
+firebase-debug.log

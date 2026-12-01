@@ -248,7 +248,7 @@ Everything tunable lives in `lib/cover-looks.ts`:
 | Block | What it does |
 | --- | --- |
 | `coverFonts` | One line per family: Google Fonts name, default weight and italic, a `style` tag (`italic`, `didone`, `display`, `caps`, `sans`), the weights the family offers and whether it has italics. Add or delete lines freely. |
-| `coverLayouts` | The eighteen compositions, each with the font styles and title cases that suit it. Each is a `case` in `compose()` in `app/api/cover/route.dev.tsx`, placing text boxes, shapes and the mark into a document; its own choices (which edge, how big a crop, which corner) come from the cover's variant seed. |
+| `coverLayouts` | The eighteen compositions, each with the font styles and title cases that suit it. Each is a `case` in `compose()` in `app/api/cover/cover.tsx`, placing text boxes, shapes and the mark into a document; its own choices (which edge, how big a crop, which corner) come from the cover's variant seed. |
 | `coverPalettes` | One line per palette: background, title ink, mark tint, band colour (also the accent) and the type colour on the band. |
 | `allowedStyles`, `allowedLayouts`, `allowedPalettes`, `allowedCases` | Leave empty to use everything, or list what the generator may use, e.g. `allowedStyles = ["italic", "didone"]`. |
 

@@ -1,6 +1,6 @@
 // Files every asset under public/media, named after the piece that uses it: covers/raven.webp, rooms/raven.png, intros/raven.m4v, audio/raven.mp3.
 // Scores are filed as scores/raven.pdf. Unused media goes to media/library, unused PDFs to media/scores under their own names, byte-identical copies are removed, and lib/catalog.json follows. Dry run unless apply is set.
-// Used by `npm run media` (scripts/organize-media.ts) and the editor's Site section (app/api/media/route.dev.ts).
+// Used by `npm run media` (scripts/organize-media.ts) and the editor's Site section (app/api/media/route.ts).
 import { createHash } from "crypto";
 import { mkdir, readdir, readFile, rename, rmdir, stat, unlink, writeFile } from "fs/promises";
 import path from "path";

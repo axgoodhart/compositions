@@ -1787,7 +1787,7 @@ h1>span {
 .about-content .portfolio-quotes {
     flex: 0 0 auto;
     margin: 0;
-    padding: clamp(18px, 3vw, 38px) max(var(--portfolio-gutter), 9cqi) clamp(18px, 3vw, 34px);
+    padding: clamp(8px, 2cqi, 16px) max(var(--portfolio-gutter), 9cqi);
     background: linear-gradient(#4f555b, var(--about-tabbar));
 }
 
@@ -1906,7 +1906,7 @@ h1>span {
 
     .about-content .portfolio-quotes {
         gap: 12px;
-        padding-block: 12px;
+        padding-block: 8px;
     }
 
     .about-content .portfolio-quotes blockquote {

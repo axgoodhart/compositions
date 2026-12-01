@@ -108,16 +108,6 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
       <button className="close-panel" aria-label="Close about" onClick={onClose} autoFocus><X size={22} /></button>
     </header>
     <div className="portfolio-content about-content">
-      <div className="portfolio-quotes">
-        <figure>
-          <blockquote>“Alex is capable, extremely intelligent, scary creative.”</blockquote>
-          <figcaption>Doug Arthur <span>· Transform Consulting</span></figcaption>
-        </figure>
-        <figure>
-          <blockquote>“By far the most kind, caring, passionate teacher I have ever had; I wish everyone had a teacher like him.”</blockquote>
-          <figcaption>M. O’Neill <span>· Piano student</span></figcaption>
-        </figure>
-      </div>
       <div className="about-tabs" role="tablist" aria-label="About sections" onKeyDown={handleTabKeys}>
         {aboutSections.map(({ title }, index) => <button
           key={title} type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-section-${index}`}
@@ -131,6 +121,16 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
         key={title} className="about-tabpanel" role="tabpanel" id={`${id}-section-${index}`} aria-labelledby={`${id}-tab-${index}`}
         hidden={index !== activeTab} tabIndex={index === activeTab ? 0 : undefined}
       >{content}</div>)}
+      <div className="portfolio-quotes">
+        <figure>
+          <blockquote>“Alex is capable, extremely intelligent, scary creative.”</blockquote>
+          <figcaption>Doug Arthur <span>· Transform Consulting</span></figcaption>
+        </figure>
+        <figure>
+          <blockquote>“By far the most kind, caring, passionate teacher I have ever had; I wish everyone had a teacher like him.”</blockquote>
+          <figcaption>M. O’Neill <span>· Piano student</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>;
 }

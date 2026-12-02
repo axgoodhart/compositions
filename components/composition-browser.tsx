@@ -638,7 +638,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor, initialRo
         onPointerDown={editing ? event => { if (event.target !== event.currentTarget) return; if (onVideoSide(event.clientX, event.currentTarget)) videoDrag(event); else roomDrag(event); } : undefined}
         onWheel={editing ? event => { if (event.target !== event.currentTarget) return; if (onVideoSide(event.clientX, event.currentTarget)) videoZoom(event); else roomZoom(event); } : undefined}>
         <div className="room-actions">
-          <button className="back-button" onClick={exit}><ArrowLeft size={16} /> back to the room</button>
+          <button className="back-button" onClick={exit}><ArrowLeft size={16} aria-hidden="true" /> gallery</button>
           {!editing && piece.id && <CopyRoomLink key={piece.id} id={piece.id} />}
         </div>
         <div className="immersive-heading">

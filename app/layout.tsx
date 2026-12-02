@@ -2,7 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Afacad_Flux } from 'next/font/google'
 import { FirebaseAnalytics } from '@/components/firebase-analytics'
-import { galleryTitle } from '@/lib/composition-links'
+import { galleryTitle, siteOrigin } from '@/lib/composition-links'
 import './globals.css'
 
 const afacadFlux = Afacad_Flux({
@@ -11,8 +11,9 @@ const afacadFlux = Afacad_Flux({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://comp-browser.web.app'),
+  metadataBase: new URL(siteOrigin),
   title: galleryTitle,
+  alternates: { canonical: '/' },
   description: 'A place to browse my compositions.',
   generator: 'v0.app',
   icons: { apple: '/monogram-touch.png' },

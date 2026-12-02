@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Headphones, Link2, ListMusic, Play
 import { AboutPanel, ContactPanel } from "@/components/portfolio-panels";
 import { ScoreArtwork } from "@/components/score-artwork";
 import { ScoreReader } from "@/components/score-reader";
-import { compositionPath, compositionTitle, galleryTitle } from "@/lib/composition-links";
+import { compositionPath, compositionTitle, galleryTitle, siteOrigin } from "@/lib/composition-links";
 import { compositions, galleryImage, homeId, introCooldownHours, roomFramingSource, type Catalog, type Composition, type Cover, type Intro, type Room } from "@/lib/compositions";
 import { hasRecording } from "@/lib/movements";
 
@@ -683,7 +683,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor, initialRo
           }}>{item}</button>;
         })}</nav>
         <button className="monogram" aria-label="Alex Goodhart home" onClick={goHome}><img src="/media/site/logomark.webp" alt="" /></button>
-        <span className="sidebar-bottom">https://alexgoodh.art</span>
+        <span className="sidebar-bottom">{siteOrigin}</span>
       </aside>
       <footer className="room-footer" inert={reading}><div className="browse-controls"><button onClick={() => navigate(-1)} aria-label="Previous composition"><ArrowLeft size={25} strokeWidth={1} /></button><span>scroll</span><button onClick={() => navigate(1)} aria-label="Next composition"><ArrowRight size={25} strokeWidth={1} /></button><span className="browse-count">{String(selected + 1).padStart(2, "0")}<span> / {String(pieces.length).padStart(2, "0")}</span></span></div><div className="pagination" aria-label="Choose composition">{pieces.map((item, i) => <button key={i} className={i === selected ? "selected" : ""} aria-label={`Select ${item.title}`} aria-current={i === selected ? "true" : undefined} onClick={() => { selectPiece(i); exit(); setPanel(null); }} />)}</div></footer>
     </main>
@@ -694,7 +694,8 @@ function CopyRoomLink({ id }: { id: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
-    const url = new URL(compositionPath(id), window.location.origin);
+    const origin = process.env.NEXT_PUBLIC_FIREBASE_HOSTING === "1" ? siteOrigin : window.location.origin;
+    const url = new URL(compositionPath(id), origin);
     try {
       await navigator.clipboard.writeText(url.href);
       setCopied(true);

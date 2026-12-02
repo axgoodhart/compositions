@@ -56,10 +56,12 @@ npm install
 With the Firebase CLI installed and signed in, run this from the project folder.
 
 ```sh
-firebase deploy --only hosting:comp-browser --project alexgoodart
+npm run deploy:hosting
 ```
 
-Firebase builds a fresh static copy in `out/`, including the files from `public/`, and publishes it to [comp-browser.web.app](https://comp-browser.web.app/). To publish edits from the local editor, save them before deploying.
+Firebase builds a fresh static copy in `out/`, publishes it directly at [alexgoodh.art](https://alexgoodh.art/), and copies that release to [comp-browser.web.app](https://comp-browser.web.app/) for existing links. New room links use `alexgoodh.art`. To publish edits from the local editor, save them before deploying.
+
+The previous site lives in `../alexgoodhart/public`. To open it locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public` from `../alexgoodhart`, then visit `http://127.0.0.1:8000/`.
 
 ## The editor
 

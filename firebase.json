@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "comp-browser",
+    "site": "alexgoodart",
     "public": "out",
     "predeploy": "npm --prefix \"$PROJECT_DIR\" run build:hosting",
     "ignore": [

@@ -71,7 +71,7 @@
       "year": "2020",
       "place": "San Francisco",
       "ensemble": "double choir",
-      "duration": "18 minutes",
+      "duration": "6 minutes",
       "cover": {
         "src": "/media/covers/mountain.webp",
         "filter": "brightness(1.4)saturate(.82)",
@@ -91,7 +91,8 @@
         "fade": 1.2
       },
       "score": "/media/scores/mountain.pdf",
-      "players": 20
+      "players": 20,
+      "audio": "/media/audio/mountain.mp3"
     },
     {
       "id": "lorcanto",

@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent, type WheelEvent as ReactWheelEvent } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Headphones, ListMusic, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Headphones, Link2, ListMusic, Play, X } from "lucide-react";
 import { AboutPanel, ContactPanel } from "@/components/portfolio-panels";
 import { ScoreArtwork } from "@/components/score-artwork";
 import { ScoreReader } from "@/components/score-reader";
@@ -11,6 +11,7 @@ import { hasRecording } from "@/lib/movements";
 const defaultCatalog: Catalog = { settings: { introCooldownHours, homeId, galleryImage }, compositions };
 type Panel = "about" | "learn" | "contact";
 const navigationItems = ["home", "about", "learn", "listen", "contact"] as const;
+const roomLinkParam = "piece";
 
 // ==== SORT ==== "none" is the catalog order the editor's rail writes
 export type SortKey = "none" | "alpha" | "year" | "duration" | "players";
@@ -62,6 +63,7 @@ export type EditorHooks = {
 
 export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catalog?: Catalog; editor?: EditorHooks } = {}) {
   const [sort, setSort] = useState<SortKey>("none");
+  const [ready, setReady] = useState(false);
   const editing = !!editor;
   const all = useMemo(() => (editing ? catalog.compositions : catalog.compositions.filter(p => !p.hidden)), [catalog.compositions, editing]); // the editor keeps hidden pieces on the page
   const order = useMemo(() => sortOrder(all, sort), [all, sort]);
@@ -76,14 +78,15 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const wasHold = useRef(false);
   const [cursor, setCursor] = useState(homeIndex);
   const selected = ((cursor % count) + count) % count;
-  const prevPieces = useRef(pieces);
+  const prevPieces = useRef<typeof pieces | null>(null);
   useEffect(() => { // when the order changes, stay on the same piece rather than the same slot
-    if (prevPieces.current === pieces) return;
-    const position = pieces.findIndex(p => p.id === prevPieces.current[selected]?.id);
+    if (!ready) return;
+    const previous = prevPieces.current;
     prevPieces.current = pieces;
+    if (!previous || previous === pieces) return;
+    const position = pieces.findIndex(p => p.id === previous[selected]?.id);
     if (position >= 0 && position !== selected) setCursor(position);
-  }, [pieces, selected]);
-  useEffect(() => { try { const stored = window.localStorage.getItem(sortStorageKey) as SortKey | null; if (stored && sortKeys.includes(stored)) setSort(stored); } catch { /* default order */ } }, []);
+  }, [pieces, ready, selected]);
   const changeSort = (key: SortKey) => { setSort(key); try { window.localStorage.setItem(sortStorageKey, key); } catch { /* fine */ } };
   const [immersed, setImmersed] = useState(false);
   const [scoreOpen, setScoreOpen] = useState(false); // the visitor asked for the score; every entry into a room starts without it
@@ -122,7 +125,6 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
     setPanel(null);
     panelTrigger.current?.focus();
   }, []);
-  const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [introActive, setIntroActive] = useState(false);
   const [introVisible, setIntroVisible] = useState(false);
@@ -183,7 +185,38 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
     });
   }, [count]);
 
-  useEffect(() => { setReady(true); setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  useLayoutEffect(() => {
+    if (ready) return;
+    let initialSort: SortKey = "none";
+    try {
+      const stored = window.localStorage.getItem(sortStorageKey) as SortKey | null;
+      if (stored && sortKeys.includes(stored)) initialSort = stored;
+    } catch { /* default order */ }
+    setSort(initialSort);
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    const roomId = editing ? null : new URLSearchParams(window.location.search).get(roomLinkParam);
+    const roomIndex = roomId ? all.findIndex(piece => piece.id === roomId) : -1;
+    const initialIndex = roomIndex >= 0 ? roomIndex : homeIndex;
+    setCursor(Math.max(0, sortOrder(all, initialSort).indexOf(initialIndex)));
+    if (roomIndex >= 0) {
+      const room = all[roomIndex];
+      setImmersed(true);
+      if (hasRecording(room)) setTrackId(room.id);
+    }
+    setReady(true);
+  }, [all, editing, homeIndex, ready]);
+
+  useEffect(() => {
+    if (!ready || editing) return;
+    const url = new URL(window.location.href);
+    const roomId = immersed && piece.id ? piece.id : null;
+    if (url.searchParams.get(roomLinkParam) === roomId) return;
+    if (roomId) url.searchParams.set(roomLinkParam, roomId);
+    else url.searchParams.delete(roomLinkParam);
+    window.history.replaceState(null, "", url);
+  }, [editing, immersed, piece.id, ready]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (reading || event.defaultPrevented) return;
@@ -600,7 +633,10 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
       {immersed && <section className="immersive-content" aria-label={piece.title} inert={reading || !!panel}
         onPointerDown={editing ? event => { if (event.target !== event.currentTarget) return; if (onVideoSide(event.clientX, event.currentTarget)) videoDrag(event); else roomDrag(event); } : undefined}
         onWheel={editing ? event => { if (event.target !== event.currentTarget) return; if (onVideoSide(event.clientX, event.currentTarget)) videoZoom(event); else roomZoom(event); } : undefined}>
-        <button className="back-button" onClick={exit}><ArrowLeft size={16} /> back to the room</button>
+        <div className="room-actions">
+          <button className="back-button" onClick={exit}><ArrowLeft size={16} /> back to the room</button>
+          {!editing && piece.id && <CopyRoomLink key={piece.id} id={piece.id} />}
+        </div>
         <div className="immersive-heading">
           {title}
           <div className="immersive-meta"><Editable value={piece.ensemble} editing={editing} onCommit={v => hooks.current?.onField("ensemble", v)} /> <span>·</span> <Editable value={piece.duration} editing={editing} onCommit={v => hooks.current?.onField("duration", v)} /></div>
@@ -648,6 +684,25 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
       <footer className="room-footer" inert={reading}><div className="browse-controls"><button onClick={() => navigate(-1)} aria-label="Previous composition"><ArrowLeft size={25} strokeWidth={1} /></button><span>scroll</span><button onClick={() => navigate(1)} aria-label="Next composition"><ArrowRight size={25} strokeWidth={1} /></button><span className="browse-count">{String(selected + 1).padStart(2, "0")}<span> / {String(pieces.length).padStart(2, "0")}</span></span></div><div className="pagination" aria-label="Choose composition">{pieces.map((item, i) => <button key={i} className={i === selected ? "selected" : ""} aria-label={`Select ${item.title}`} aria-current={i === selected ? "true" : undefined} onClick={() => { selectPiece(i); exit(); setPanel(null); }} />)}</div></footer>
     </main>
   );
+}
+
+function CopyRoomLink({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.searchParams.set(roomLinkParam, id);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setCopied(true);
+    } catch {
+      window.prompt("Copy this room link", url.href);
+    }
+  };
+
+  return <button className="share-room-button" type="button" onClick={copy}>
+    <Link2 size={16} aria-hidden="true" /> <span aria-live="polite">{copied ? "link copied" : "copy link"}</span>
+  </button>;
 }
 
 // Text that becomes editable in place when the live editor is driving. React never owns the text node, so typing cannot fight a re-render.

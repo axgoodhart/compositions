@@ -107,7 +107,7 @@ button:focus-visible {
 
 /* Tarn's tinted glass, with a reflected lower edge and a fine inset rim. */
 .music-room :where(.glass-sidebar, .sort, .player-bar, .player-controls, .info-panel,
-                   .enter-button, .back-button, .score-button, .browse-controls, .page-tray) {
+                   .enter-button, .back-button, .share-room-button, .score-button, .browse-controls, .page-tray) {
     --glass-pane: color-mix(in oklab, var(--glass-tint) var(--glass-opacity), transparent);
     color: #f3f6f8;
     background:
@@ -119,11 +119,11 @@ button:focus-visible {
         inset 0 0 0 1px #ffffff24, 0 16px 30px -18px #14191ecc;
 }
 
-.music-room :where(.enter-button, .back-button, .score-button):hover {
+.music-room :where(.enter-button, .back-button, .share-room-button, .score-button):hover {
     --glass-tint: #5a646e;
 }
 
-.music-room :where(.enter-button, .back-button, .score-button, .close-panel, .panel-return,
+.music-room :where(.enter-button, .back-button, .share-room-button, .score-button, .close-panel, .panel-return,
                    .glass-sidebar button, .sort button, .player-bar button, .browse-controls button, .tray-button):focus-visible {
     outline: 2px solid #e6eff4;
     outline-offset: -3px;
@@ -999,10 +999,27 @@ h1>span {
     animation: immersive-in 1.8s both;
 }
 
+.room-actions,
 .back-button {
     position: absolute;
     top: 125px;
     left: 8%;
+}
+
+.room-actions {
+    width: max-content;
+    max-width: 88%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.room-actions .back-button {
+    position: static;
+}
+
+.back-button,
+.share-room-button {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -1011,6 +1028,10 @@ h1>span {
     border-radius: 999px;
     font-size: 11px;
     letter-spacing: 1px;
+}
+
+.share-room-button {
+    gap: 8px;
 }
 
 .immersive-heading {
@@ -1386,9 +1407,13 @@ h1>span {
     .immersive-content {
         right: 74px;
     }
+    .room-actions,
     .back-button {
         left: 8%;
         top: 100px;
+    }
+    .back-button,
+    .share-room-button {
         font-size: 9px;
     }
     .immersive-heading {

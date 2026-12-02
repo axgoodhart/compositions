@@ -1084,7 +1084,9 @@
       },
       "room": {
         "color": "#0b0f17",
-        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+        "overlay": "linear-gradient(90deg,#000000ff,#00000026)",
+        "video": "/media/rooms/magnet-sky-video.mp4",
+        "filter": "brightness(2) contrast(0.48)"
       },
       "audio": "/media/audio/magnet-sky.mp3",
       "score": "/media/scores/magnet-sky.pdf",

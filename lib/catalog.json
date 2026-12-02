@@ -103,11 +103,15 @@
       "ensemble": "soprano, mezzo-soprano, harp, bass clarinet, and strings",
       "duration": "30 minutes",
       "cover": {
-        "src": "/media/covers/lorcanto.png"
+        "src": "/media/covers/lorcanto.png",
+        "size": "100% 107.497%",
+        "position": "50% 51.198%"
       },
       "room": {
         "color": "#0b0f17",
-        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
+        "overlay": "linear-gradient(0deg,#342a47ad,#342a471a)",
+        "src": "/media/rooms/lorcanto.webp",
+        "filter": "brightness(1.14) contrast(1.3) saturate(1.14) grayscale(0.2)"
       },
       "score": "/media/scores/lorcanto.pdf",
       "players": 26
@@ -483,9 +487,8 @@
       },
       "room": {
         "color": "#0b0f17",
-        "overlay": "linear-gradient(90deg,#180112ff,#18011226)",
-        "src": "/media/rooms/erosions.png",
-        "filter": "brightness(1.1) contrast(0.52) grayscale(0.28)"
+        "overlay": "linear-gradient(90deg,#180112f0,#18011224)",
+        "video": "/media/rooms/erosions-video.mp4"
       },
       "score": "/media/scores/erosions.pdf",
       "hidden": false,
@@ -2177,27 +2180,6 @@
       },
       "score": "/media/scores/une-histoire-illustree.pdf",
       "players": 15
-    },
-    {
-      "id": "altar-of-creation",
-      "title": "Altar of Creation",
-      "lines": [
-        "Altar of",
-        "Creation"
-      ],
-      "year": "2014",
-      "ensemble": "narrator, choir, Metasynth, PureData",
-      "duration": "6 minutes",
-      "cover": {
-        "src": "/media/covers/altar-of-creation.png"
-      },
-      "room": {
-        "color": "#0b0f17",
-        "overlay": "radial-gradient(ellipse at 50% 40%,#2a3447a0,transparent 60%)"
-      },
-      "audio": "/media/audio/altar-of-creation.mp3",
-      "score": "/media/scores/altar-of-creation.pdf",
-      "players": 1
     },
     {
       "id": "sebastian-s-voodoo",

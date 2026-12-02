@@ -59,6 +59,10 @@
     z-index: 40;
 }
 
+.score-reader .score-close-icon {
+    display: none;
+}
+
 .score-reader [hidden] {
     display: none !important;
 }
@@ -96,6 +100,7 @@
 }
 
 .score-reader .center-sheet {
+    position: relative;
     z-index: 5;
     grid-column: 2;
     width: min(120%, 56cqh);
@@ -114,9 +119,8 @@
 }
 
 .score-reader .paper-surface {
-    position: relative;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    inset: 4px;
     overflow: hidden;
 }
 
@@ -425,7 +429,83 @@
 
 @media(max-width:800px) {
     .score-reader {
-        right: 74px;
+        right: 0;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        padding-top: var(--score-header-height);
+    }
+    .player-out .score-reader {
+        bottom: var(--playerheight);
+    }
+    .score-reader .viewer-stage {
+        position: relative;
+        inset: auto;
+        grid-row: 1;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0;
+        perspective: none;
+    }
+    .score-reader .side-stack {
+        display: none;
+    }
+    .score-reader .center-sheet {
+        grid-column: 1;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        transition: none;
+    }
+    .score-reader .center-sheet.begin {
+        transform: none;
+    }
+    .score-reader .paper-surface {
+        inset: 0;
+    }
+    .score-reader .page-canvas {
+        top: 0;
+        transform: translateX(-50%);
+    }
+    .score-reader .score-toolbar {
+        position: relative;
+        z-index: 30;
+        grid-row: 2;
+        margin-inline: .5rem;
+    }
+    .score-reader .page-tray {
+        position: static;
+        grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem;
+        min-height: 3rem;
+        gap: clamp(.25rem, 2cqw, 1rem);
+        padding: .125rem .25rem .125rem 3.125rem;
+    }
+    .score-reader .page-count {
+        grid-area: 1 / 1;
+        padding-inline-end: .25rem;
+        text-align: right;
+        font-size: clamp(.69rem, 2.25cqw, .875rem);
+    }
+    .score-toolbar .back-button {
+        top: 50%;
+        left: .25rem;
+        width: 2.75rem;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        transform: translateY(-50%);
+        background: #982437;
+        box-shadow: inset 0 1px 0 #ffffff73;
+    }
+    .score-toolbar .back-button:hover {
+        background: #ab2c40;
+    }
+    .score-reader .score-back-icon {
+        display: none;
+    }
+    .score-reader .score-close-icon {
+        display: block;
+    }
+    .score-reader .viewer-status {
+        top: calc(var(--score-header-height) + .5rem);
     }
     .score-button {
         font-size: 24px;

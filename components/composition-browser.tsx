@@ -87,6 +87,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const changeSort = (key: SortKey) => { setSort(key); try { window.localStorage.setItem(sortStorageKey, key); } catch { /* fine */ } };
   const [immersed, setImmersed] = useState(false);
   const [scoreOpen, setScoreOpen] = useState(false); // the visitor asked for the score; every entry into a room starts without it
+  const scoreTrigger = useRef<HTMLButtonElement>(null);
   const [playing, setPlaying] = useState(false);
   const [trackId, setTrackId] = useState<string | null>(null); // playback can continue while browsing
   const [movementIndex, setMovementIndex] = useState(0);
@@ -467,6 +468,10 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const swallow = (event: SyntheticEvent) => event.stopPropagation(); // the bar never scrolls or swipes the gallery
   const progress = duration ? (time / duration) * 100 : 0;
   const closeMovements = () => { setListOpen(false); movementToggle.current?.focus(); };
+  const closeScore = () => {
+    setScoreOpen(false);
+    requestAnimationFrame(() => scoreTrigger.current?.focus({ preventScroll: true }));
+  };
   const pieceHasRecording = hasRecording(piece);
 
   return (
@@ -598,10 +603,10 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
         <div className="immersive-heading">
           {title}
           <div className="immersive-meta"><Editable value={piece.ensemble} editing={editing} onCommit={v => hooks.current?.onField("ensemble", v)} /> <span>·</span> <Editable value={piece.duration} editing={editing} onCommit={v => hooks.current?.onField("duration", v)} /></div>
-          {piece.score && <button className="score-button" onClick={() => setScoreOpen(true)}>score <span><ArrowRight size={16} strokeWidth={1} /></span></button>}
+          {piece.score && <button className="score-button" ref={scoreTrigger} onClick={() => setScoreOpen(true)}>score <span><ArrowRight size={16} strokeWidth={1} /></span></button>}
         </div>
       </section>}
-      {reading && <ScoreReader key={`score-${piece.id}`} src={piece.score!} title={piece.title} onClose={() => setScoreOpen(false)} />}
+      {reading && <ScoreReader key={`score-${piece.id}`} src={piece.score!} title={piece.title} onClose={closeScore} />}
 
       {panel === "learn" && <section className="info-panel" aria-labelledby="panel-title">
         <button className="close-panel" aria-label="Close information" onClick={dismissPanel} autoFocus><X size={22} /></button>

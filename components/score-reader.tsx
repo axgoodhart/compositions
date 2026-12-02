@@ -1,7 +1,7 @@
 "use client";
 // The 3D score reader from pirouette/PIROUETTE.html. React draws the frame and the readout; mountReader owns the canvases, side images and page-turn cards.
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import "./score-reader.css";
 
 // ==== PDF.JS ==== the 3.11.174 build Pirouette uses, in public/pdfjs; loaded the first time a score opens
@@ -121,7 +121,7 @@ function mountReader(root: HTMLElement, src: string, emit: (view: View) => void,
     if (dead) throw new Error("cancelled");
     const natural = page.getViewport({ scale: 1 });
     sizedFor = `${paper.clientWidth}x${paper.clientHeight}`;
-    const cssScale = Math.min(Math.max(1, paper.clientWidth - 8) / natural.width, Math.max(1, paper.clientHeight - 8) / natural.height);
+    const cssScale = Math.min(Math.max(1, paper.clientWidth) / natural.width, Math.max(1, paper.clientHeight) / natural.height);
     const cssWidth = Math.max(1, natural.width * cssScale), cssHeight = Math.max(1, natural.height * cssScale);
     let density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY);
     const pixels = cssWidth * cssHeight * density * density;
@@ -488,7 +488,7 @@ function mountReader(root: HTMLElement, src: string, emit: (view: View) => void,
   stage.addEventListener("pointerdown", onPointerDown);
   stage.addEventListener("pointerup", onPointerUp);
   stage.addEventListener("pointercancel", onPointerCancel);
-  resizeObserver.observe(sheet);
+  resizeObserver.observe(paper);
   sync();
   void open();
 
@@ -529,7 +529,10 @@ export function ScoreReader({ src, title, onClose }: { src: string; title: strin
   return (
     <section ref={root} className="score-reader" aria-label={`Score of ${title}`} aria-busy={view.opening}>
       <div className="score-toolbar">
-        <button className="back-button" aria-label="Back to the room" onClick={onClose}><ArrowLeft size={16} /></button>
+        <button className="back-button" aria-label="Close score" onClick={onClose}>
+          <ArrowLeft className="score-back-icon" size={16} aria-hidden="true" />
+          <X className="score-close-icon" size={22} aria-hidden="true" />
+        </button>
         <nav className="page-tray" aria-label="Page navigation">
           <button className="tray-button" aria-label="Previous page" disabled={!view.prev} onClick={() => reader.current?.step(-1, true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
           <span className="page-count">Page {view.page} of {view.total}</span>

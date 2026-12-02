@@ -522,6 +522,7 @@ button:focus-visible {
 }
 
 .gallery {
+    --cover-ratio: calc(512 / 662);
     --score-scroll-duration: 800ms;
     --score-width: 30.2%;
     --score-left: 20%;
@@ -538,19 +539,20 @@ button:focus-visible {
 
 .score-position {
     --score-x: 0%;
+    --score-y: 0px;
     --score-scale: 1;
     position: absolute;
     width: var(--score-width);
     left: var(--score-left);
     top: var(--score-top);
-    transform: translate3d(var(--score-x), 0, 0) scale(var(--score-scale));
+    transform: translate3d(var(--score-x), var(--score-y), 0) scale(var(--score-scale));
     transform-origin: top left;
     transition: transform var(--score-scroll-duration) cubic-bezier(.22, .8, .2, 1), opacity var(--score-scroll-duration), filter var(--score-scroll-duration);
     text-align: left;
 }
 
 .score-artwork {
-    aspect-ratio: 512 / 662;
+    aspect-ratio: var(--cover-ratio);
     width: 100%;
     background: #0a0a0a var(--cover-image, none) var(--cover-position, center) / var(--cover-size, cover) no-repeat;
     filter: var(--cover-filter, none);
@@ -566,12 +568,13 @@ button:focus-visible {
 }
 
 .score-position.current .score-artwork {
-        transform: translateY(-5px) rotateY(0deg);
-    box-shadow: 50px 2px 40px #0000, inset -20px 0px 10px #0000;
+        transform: translateY(-10%) rotateY(0deg);
+    box-shadow: 8px 8px 40px rgba(0,0,0,.3);
 }
 .score-position.current:hover .score-artwork {
-    transform: translateY(-15px) rotateY(15deg);
+    transform: translateY(-15px) rotateY(9deg);
     box-shadow: 50px 2px 40px #0004, inset -50px 0px 20px #0002;
+    box-reflect: 40px linear-gradient(transparent, white);
 }
 
 .score-position.previous {
@@ -1186,6 +1189,43 @@ h1>span {
         right: 95px;
         top: 25px;
     }
+    .music-room:not(.immersed) .room-header {
+        top: 12px;
+        left: clamp(14px, 4.4vw, 24px);
+    }
+    .music-room:not(.immersed) .wordmark {
+        font-size: clamp(12px, 2.6vw, 16px);
+    }
+    .music-room:not(.immersed) .wordmark span {
+        font-size: clamp(8px, 2vw, 11px);
+        margin-top: 4px;
+    }
+    .music-room.reading {
+        --score-header-height: 2.5rem;
+        height: 100dvh;
+        min-height: 0;
+    }
+    .reading .room-header {
+        inset: 0 0 auto;
+        height: var(--score-header-height);
+        align-items: stretch;
+        padding-inline: 10px;
+        background: #100b11;
+        z-index: 12;
+    }
+    .reading .wordmark {
+        font-size: clamp(18px, 4.5vw, 26px);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: .015em;
+    }
+    .reading .wordmark:focus-visible {
+        outline-offset: -2px;
+    }
+    .reading .wordmark span,
+    .reading .glass-sidebar {
+        display: none;
+    }
     .player-bar {
         right: 74px;
         grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
@@ -1194,9 +1234,13 @@ h1>span {
         padding: 0 14px;
     }
     .reading .player-bar {
+        position: absolute;
+        inset: auto 0 0;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
         gap: 8px;
-        padding-inline: 8px;
+        padding-inline: 12px;
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
     }
     .player-title {
         font-size: 24px;
@@ -1209,6 +1253,9 @@ h1>span {
         height: 18px;
     }
     .music-room:has(.player-bar.out.has-movements .player-heading) {
+        --playerheight: 82px;
+    }
+    .music-room.reading:has(.player-bar.out .player-countdown) {
         --playerheight: 82px;
     }
     .has-movements:has(.player-heading) {
@@ -1228,6 +1275,10 @@ h1>span {
     }
     .has-movements .player-controls button {
         min-width: 32px;
+    }
+    .reading .player-controls button {
+        min-width: 44px;
+        min-height: 44px;
     }
     .has-movements .player-scrub {
         grid-column: 1 / -1;
@@ -1255,13 +1306,24 @@ h1>span {
         display: none;
     }
     .gallery {
+        container-type: size;
         right: 74px;
-        --score-width: 50%;
-        --score-left: 18%;
-        --score-top: 16%;
-        --score-previous-x: -88%;
-        --score-next-x: 134%;
-        --score-next-scale: .6;
+        --score-width: min(72cqw, 36cqh);
+        --score-left: 8cqw;
+        --score-top: max(60px, 8cqh);
+        --score-previous-x: calc(3cqw - var(--score-left) - var(--score-width) * var(--score-previous-scale));
+        --score-next-x: calc(84cqw - var(--score-left));
+        --score-previous-scale: .42;
+        --score-next-scale: .42;
+    }
+    .player-out .gallery {
+        bottom: calc(var(--playerheight) + 8px);
+    }
+    .score-position:not(.current) {
+        --score-y: calc(16cqh - var(--score-top));
+    }
+    .gallery .score-position.current .score-artwork {
+        transform: none;
     }
     .artwork-caption {
         font-size: 6px;
@@ -1269,14 +1331,15 @@ h1>span {
         margin-top: 10px;
     }
     .composition-info {
-        left: 18%;
-        top: 57%;
-        width: 76%;
+        left: var(--score-left);
+        top: calc(var(--score-top) + var(--score-width) / var(--cover-ratio) + clamp(24px, 5.5cqh, 52px));
+        width: 86cqw;
+        overflow-wrap: anywhere;
     }
-    h1 {
-        font-size: clamp(35px, 7vw, 52px);
+    .composition-info h1 {
+        font-size: clamp(30px, min(12cqw, 6.6cqh), 64px);
         letter-spacing: -1.8px;
-        margin-bottom: 15px;
+        margin-bottom: 6px;
     }
     .piece-eyebrow {
         font-size: 6px;
@@ -1284,7 +1347,8 @@ h1>span {
         margin-bottom: 12px;
     }
     .piece-details {
-        font-size: 12px;
+        font-size: clamp(13px, 3.4cqw, 18px);
+        margin-inline-start: min(3.2cqw, 18px);
     }
     .enter-button {
         font-size: 24px;
@@ -1353,18 +1417,6 @@ h1>span {
 }
 
 @media(max-width:480px) {
-    .gallery {
-        --score-width: 64%;
-        --score-left: 12%;
-        --score-previous-x: -59.375%;
-        --score-next-x: 128.125%;
-        --score-previous-scale: .5;
-        --score-next-scale: .46875;
-    }
-    .composition-info {
-        left: 12%;
-        top: 54%;
-    }
     .piece-eyebrow {
         margin-bottom: 10px;
     }

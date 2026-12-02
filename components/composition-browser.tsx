@@ -35,7 +35,7 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
 const fmt = (n: number) => String(+n.toFixed(3));
 
 // ==== PLAYER ====
-const countdownSeconds = 5; // entering a room with a recording counts down, then plays
+const countdownSeconds = 5; // room autoplay starts after this countdown
 const scrubFadeMs = 70; // volume ramps out before a seek and back in after it
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const numerals: [number, string][] = [[100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]];
@@ -47,7 +47,7 @@ export type EditorHooks = {
   showIntro: boolean; // keep the intro video looping inside a composition
   replayKey: number; // bump to run the real delay → play → stop sequence once
   select?: { index: number; nonce: number }; // bump nonce to move the gallery to a piece
-  immerse?: { value: boolean; nonce: number }; // bump nonce to enter or leave the room
+  immerse?: { value: boolean; nonce: number; previewSound?: boolean }; // bump nonce to enter or leave the room
   hold?: boolean; // park the intro video on the frame the visitor sees last
   compare?: { mode: "wipe" | "blend"; amount: number }; // reveal the still room under the held frame, 0–100
   onState: (state: { index: number; immersed: boolean }) => void;
@@ -246,7 +246,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   // ==== EDITOR WIRING ====
   useEffect(() => { hooks.current?.onState({ index: order[selected] ?? selected, immersed }); }, [selected, immersed, order]); // the editor speaks in catalog indices
   useEffect(() => { const position = editor?.select ? order.indexOf(editor.select.index) : -1; if (position >= 0) selectPiece(position); }, [editor?.select?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (editor?.immerse) { if (editor.immerse.value) enter(); else exit(); } }, [editor?.immerse?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (editor?.immerse) { if (editor.immerse.value) enter(editor.immerse.previewSound); else exit(); } }, [editor?.immerse?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (videoElement.current) videoElement.current.playbackRate = introSpeed; }, [introSpeed]);
   useEffect(() => {
     if (!editing || !immersed || !intro) return;
@@ -364,17 +364,18 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const setLine = (index: number, value: string) => hooks.current?.onLines(value ? piece.lines.map((line, i) => (i === index ? value : line)) : piece.lines.filter((_, i) => i !== index));
   const title = <h1>{piece.lines.map((line, i) => <Editable key={i} tag="span" value={line} editing={editing} onCommit={value => setLine(i, value)} />)}</h1>;
 
-  const enter = () => {
+  const enter = (previewSound = false) => {
     setImmersed(true);
     setScoreOpen(false);
     setPanel(null);
     stopIntro();
     introStarted.current = false;
-    if ((editing || hasRecording(piece)) && !(track?.id === piece.id && playing)) {
+    const loadRecording = !playing || (previewSound && trackId !== piece.id);
+    if (loadRecording && (editing || hasRecording(piece))) {
       if (trackId !== piece.id) { setMovementIndex(0); setListOpen(false); }
       setTrackId(piece.id);
       setPlaying(false);
-      setCountdown(!editing && hasRecording(piece) ? countdownSeconds : null);
+      setCountdown(editing ? null : countdownSeconds);
     }
     if (!intro) return;
     if (editing) { oneShot.current = false; if (hooks.current?.showIntro || hooks.current?.hold) setIntroActive(true); return; }
@@ -583,7 +584,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
             <ScoreArtwork piece={item} />
           </button>;
         })}
-        <button className="enter-button" onClick={enter}>{pieceHasRecording ? "play" : "enter"} <span>{pieceHasRecording ? <Play size={18} strokeWidth={1} /> : <ArrowRight size={18} strokeWidth={1} />}</span></button>
+        <button className="enter-button" onClick={() => enter()}>{pieceHasRecording ? "play" : "enter"} <span>{pieceHasRecording ? <Play size={18} strokeWidth={1} /> : <ArrowRight size={18} strokeWidth={1} />}</span></button>
 
         <div className="composition-info" key={piece.id} aria-live="polite">
           {title}

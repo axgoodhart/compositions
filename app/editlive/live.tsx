@@ -76,7 +76,7 @@ export function LiveEditor() {
   const [showIntro, setShowIntro] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
   const [select, setSelect] = useState<{ index: number; nonce: number }>();
-  const [immerse, setImmerse] = useState<{ value: boolean; nonce: number }>();
+  const [immerse, setImmerse] = useState<EditorHooks["immerse"]>();
   const [picker, setPicker] = useState<{ kind: AssetKind; folder: string; current?: string; pick: (url: string) => void } | null>(null);
   const [studio, setStudio] = useState(false); // the cover studio sits over the stage
   const [toast, setToast] = useState("");
@@ -136,7 +136,7 @@ export function LiveEditor() {
 
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 3200); };
   const go = (i: number) => setSelect({ index: i, nonce: Date.now() });
-  const enterRoom = (value: boolean) => setImmerse({ value, nonce: Date.now() });
+  const enterRoom = (value: boolean, options?: { previewSound: boolean }) => setImmerse({ value, ...options, nonce: Date.now() });
   const show = (s: Section) => { // open a section and put the page where that section is visible
     setSection(s);
     if (s === "cover" && view.immersed) enterRoom(false);
@@ -499,7 +499,7 @@ export function LiveEditor() {
                 })}
                 pick={(current, set) => pick("audio", "audio", current, set)}
                 setRecording={audio => { patchSound(piece.id, () => ({ audio })); commit(); }}
-                preview={() => enterRoom(true)}
+                preview={() => enterRoom(true, { previewSound: true })}
                 getPlayhead={() => {
                   const audio = frame.current?.querySelector<HTMLAudioElement>("audio[data-piece]");
                   if (!audio || audio.dataset.piece !== piece.id || !audio.readyState || audio.ended) return;

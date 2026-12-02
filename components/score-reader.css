@@ -412,11 +412,16 @@
     .score-reader .score-toolbar {
         position: absolute;
         z-index: 40;
+        opacity:.3;
         top: 125px;
         left: 8%;
         display: flex;
         align-items: center;
         gap: 1rem;
+        transition:opacity .3s;
+    }
+    .score-reader .score-toolbar:hover {
+        opacity:1;
     }
     .score-toolbar .back-button,
     .score-toolbar .page-tray {

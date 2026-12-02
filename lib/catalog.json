@@ -1,7 +1,7 @@
 {
   "settings": {
     "introCooldownHours": 0,
-    "homeId": "sonnets-from-the-drain",
+    "homeId": "piano-concerto",
     "galleryImage": "/media/site/gallery.png"
   },
   "compositions": [
@@ -813,9 +813,26 @@
         "position": "100% 90.984%",
         "filter": "brightness(0.2) contrast(0.48) saturate(1.86)"
       },
-      "audio": "/media/audio/cold-mountain-songs.mp3",
       "score": "/media/scores/cold-mountain-songs.pdf",
-      "players": 2
+      "players": 2,
+      "movements": [
+        {
+          "title": "I. Inner Sunrise",
+          "audio": "/media/audio/cold-mountain-songs-movement-1.mp3"
+        },
+        {
+          "title": "II. Beyond the Yard {first version}",
+          "audio": "/media/audio/cold-mountain-songs-movement-2.mp3"
+        },
+        {
+          "title": "III. Thirty Long Years",
+          "audio": "/media/audio/cold-mountain-songs-movement-3.mp3"
+        },
+        {
+          "title": "IV. Outer Sunset",
+          "audio": "/media/audio/cold-mountain-songs-movement-4.mp3"
+        }
+      ]
     },
     {
       "id": "kyrie",
@@ -1117,15 +1134,15 @@
       "players": 50,
       "movements": [
         {
-          "title": "I. White Winged",
+          "title": "I. Winged, Spotted",
           "audio": "/media/audio/a-doggone-symphony-movement-1.mp3"
         },
         {
-          "title": "II. Night Hymnal",
+          "title": "II. Parting Howl",
           "audio": "/media/audio/a-doggone-symphony-movement-2.mp3"
         },
         {
-          "title": "III. Double Golden",
+          "title": "III. Double Golden Chase",
           "audio": "/media/audio/a-doggone-symphony-movement-3.mp3"
         }
       ]

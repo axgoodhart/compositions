@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Headphones, Link2, ListMusic, Play
 import { AboutPanel, ContactPanel } from "@/components/portfolio-panels";
 import { ScoreArtwork } from "@/components/score-artwork";
 import { ScoreReader } from "@/components/score-reader";
+import { compositionPath, compositionTitle, galleryTitle } from "@/lib/composition-links";
 import { compositions, galleryImage, homeId, introCooldownHours, roomFramingSource, type Catalog, type Composition, type Cover, type Intro, type Room } from "@/lib/compositions";
 import { hasRecording } from "@/lib/movements";
 
@@ -61,7 +62,7 @@ export type EditorHooks = {
   onCommit: () => void; // a gesture ended; the editor records an undo step
 };
 
-export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catalog?: Catalog; editor?: EditorHooks } = {}) {
+export function CompositionBrowser({ catalog = defaultCatalog, editor, initialRoomId }: { catalog?: Catalog; editor?: EditorHooks; initialRoomId?: string } = {}) {
   const [sort, setSort] = useState<SortKey>("none");
   const [ready, setReady] = useState(false);
   const editing = !!editor;
@@ -71,12 +72,14 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
   const { homeId, galleryImage, introCooldownHours } = catalog.settings;
   const count = Math.max(1, pieces.length);
   const homeIndex = Math.max(0, pieces.findIndex(piece => piece.id === homeId));
+  const initialRoomIndex = initialRoomId ? all.findIndex(piece => piece.id === initialRoomId) : -1;
+  const initialRoom = all[initialRoomIndex];
   const hold = !!editor?.hold;
   const compare = editor?.compare;
   const hooks = useRef(editor);
   hooks.current = editor;
   const wasHold = useRef(false);
-  const [cursor, setCursor] = useState(homeIndex);
+  const [cursor, setCursor] = useState(initialRoomIndex >= 0 ? initialRoomIndex : homeIndex);
   const selected = ((cursor % count) + count) % count;
   const prevPieces = useRef<typeof pieces | null>(null);
   useEffect(() => { // when the order changes, stay on the same piece rather than the same slot
@@ -88,11 +91,11 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
     if (position >= 0 && position !== selected) setCursor(position);
   }, [pieces, ready, selected]);
   const changeSort = (key: SortKey) => { setSort(key); try { window.localStorage.setItem(sortStorageKey, key); } catch { /* fine */ } };
-  const [immersed, setImmersed] = useState(false);
+  const [immersed, setImmersed] = useState(!!initialRoom);
   const [scoreOpen, setScoreOpen] = useState(false); // the visitor asked for the score; every entry into a room starts without it
   const scoreTrigger = useRef<HTMLButtonElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [trackId, setTrackId] = useState<string | null>(null); // playback can continue while browsing
+  const [trackId, setTrackId] = useState<string | null>(initialRoom && hasRecording(initialRoom) ? initialRoom.id : null); // playback can continue while browsing
   const [movementIndex, setMovementIndex] = useState(0);
   const [listOpen, setListOpen] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -195,7 +198,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
     setSort(initialSort);
     setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    const roomId = editing ? null : new URLSearchParams(window.location.search).get(roomLinkParam);
+    const roomId = editing ? null : initialRoomId ?? new URLSearchParams(window.location.search).get(roomLinkParam);
     const roomIndex = roomId ? all.findIndex(piece => piece.id === roomId) : -1;
     const initialIndex = roomIndex >= 0 ? roomIndex : homeIndex;
     setCursor(Math.max(0, sortOrder(all, initialSort).indexOf(initialIndex)));
@@ -205,17 +208,18 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
       if (hasRecording(room)) setTrackId(room.id);
     }
     setReady(true);
-  }, [all, editing, homeIndex, ready]);
+  }, [all, editing, homeIndex, initialRoomId, ready]);
 
   useEffect(() => {
     if (!ready || editing) return;
     const url = new URL(window.location.href);
-    const roomId = immersed && piece.id ? piece.id : null;
-    if (url.searchParams.get(roomLinkParam) === roomId) return;
-    if (roomId) url.searchParams.set(roomLinkParam, roomId);
-    else url.searchParams.delete(roomLinkParam);
+    const path = immersed && piece.id ? compositionPath(piece.id) : "/";
+    document.title = immersed && piece.id ? compositionTitle(piece.title) : galleryTitle;
+    if (url.pathname === path && !url.searchParams.has(roomLinkParam)) return;
+    url.pathname = path;
+    url.searchParams.delete(roomLinkParam);
     window.history.replaceState(null, "", url);
-  }, [editing, immersed, piece.id, ready]);
+  }, [editing, immersed, piece.id, piece.title, ready]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -525,7 +529,7 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
             <iframe key={`${piece.id}-${roomHtml}`} className="room-html" src={roomHtml} title="Room background" sandbox="allow-scripts" tabIndex={-1} inert />
           )}
         </div>
-        {immersed && roomVideo && <video key={roomVideo} className="room-video" src={roomVideo} autoPlay={!reducedMotion} loop muted playsInline disablePictureInPicture preload="auto" onLoadedMetadata={event => { natural.current[roomVideo] = { w: event.currentTarget.videoWidth, h: event.currentTarget.videoHeight }; }} />}
+        {ready && immersed && roomVideo && <video key={roomVideo} className="room-video" src={roomVideo} autoPlay={!reducedMotion} loop muted playsInline disablePictureInPicture preload="auto" onLoadedMetadata={event => { natural.current[roomVideo] = { w: event.currentTarget.videoWidth, h: event.currentTarget.videoHeight }; }} />}
         {introActive && immersed && intro && <div className={`composition-intro ${introVisible ? "visible" : ""} ${compare && introVisible ? "compare" : ""}`} style={{ ...introStyle, ...(compare && introVisible ? compare.mode === "wipe" ? { clipPath: `inset(0 ${100 - compare.amount}% 0 0)` } : { opacity: compare.amount / 100 } : {}) }}>
           <video key={`${piece.id}-${intro.src}`} ref={videoElement} src={intro.src} preload="auto" muted playsInline disablePictureInPicture onLoadedMetadata={event => {
             const video = event.currentTarget;
@@ -690,8 +694,7 @@ function CopyRoomLink({ id }: { id: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
-    const url = new URL(window.location.pathname, window.location.origin);
-    url.searchParams.set(roomLinkParam, id);
+    const url = new URL(compositionPath(id), window.location.origin);
     try {
       await navigator.clipboard.writeText(url.href);
       setCopied(true);

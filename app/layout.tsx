@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Afacad_Flux } from 'next/font/google'
 import { FirebaseAnalytics } from '@/components/firebase-analytics'
+import { galleryTitle } from '@/lib/composition-links'
 import './globals.css'
 
 const afacadFlux = Afacad_Flux({
@@ -10,26 +11,11 @@ const afacadFlux = Afacad_Flux({
 })
 
 export const metadata: Metadata = {
-  title: 'Alex Goodhart – Composition Gallery',
+  metadataBase: new URL('https://comp-browser.web.app'),
+  title: galleryTitle,
   description: 'A place to browse my compositions.',
   generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+  icons: { apple: '/monogram-touch.png' },
 }
 
 export const viewport: Viewport = {

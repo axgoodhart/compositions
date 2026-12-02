@@ -14,6 +14,7 @@ const nextConfig = {
   allowedDevOrigins: ['192.168.4.24'],
   ...(firebaseHosting ? {
     output: 'export',
+    trailingSlash: true,
     // Public routes use .tsx; the local editor and its API entry points use .ts.
     pageExtensions: ['tsx'],
   } : {

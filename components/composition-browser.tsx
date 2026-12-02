@@ -2,15 +2,15 @@
 
 import { createElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type SyntheticEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Headphones, ListMusic, Play, X } from "lucide-react";
-import { AboutPanel, ContactPanel, IdeasPanel } from "@/components/portfolio-panels";
+import { AboutPanel, ContactPanel } from "@/components/portfolio-panels";
 import { ScoreArtwork } from "@/components/score-artwork";
 import { ScoreReader } from "@/components/score-reader";
 import { compositions, galleryImage, homeId, introCooldownHours, roomFramingSource, type Catalog, type Composition, type Cover, type Intro, type Room } from "@/lib/compositions";
 import { hasRecording } from "@/lib/movements";
 
 const defaultCatalog: Catalog = { settings: { introCooldownHours, homeId, galleryImage }, compositions };
-type Panel = "about" | "learn" | "ideas" | "contact";
-const navigationItems = ["home", "about", "learn", "listen", "ideas", "contact"] as const;
+type Panel = "about" | "learn" | "contact";
+const navigationItems = ["home", "about", "learn", "listen", "contact"] as const;
 
 // ==== SORT ==== "none" is the catalog order the editor's rail writes
 export type SortKey = "none" | "alpha" | "year" | "duration" | "players";
@@ -617,14 +617,13 @@ export function CompositionBrowser({ catalog = defaultCatalog, editor }: { catal
         <button className="panel-return" onClick={dismissPanel}>return to the music <ArrowRight size={16} /></button>
       </section>}
       {panel === "about" && <AboutPanel onClose={dismissPanel} />}
-      {(panel === "ideas" || panel === "contact") && <section key={panel} className="info-panel portfolio-panel" aria-labelledby="panel-title">
+      {panel === "contact" && <section key={panel} className="info-panel portfolio-panel" aria-labelledby="panel-title">
         <header className="portfolio-header">
           <h2 id="panel-title">{panel}</h2>
           <button className="close-panel" aria-label={`Close ${panel}`} onClick={dismissPanel} autoFocus><X size={22} /></button>
         </header>
         <div className="portfolio-content">
-          {panel === "ideas" && <IdeasPanel />}
-          {panel === "contact" && <ContactPanel />}
+          <ContactPanel />
           <button className="panel-return" onClick={dismissPanel}>return to the music <ArrowRight size={16} /></button>
         </div>
       </section>}

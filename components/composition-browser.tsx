@@ -11,7 +11,7 @@ import { hasRecording } from "@/lib/movements";
 
 const defaultCatalog: Catalog = { settings: { introCooldownHours, homeId, galleryImage }, compositions };
 type Panel = "about" | "learn" | "contact";
-const navigationItems = ["home", "about", "learn", "listen", "contact"] as const;
+const navigationItems = ["home", "about", "listen", "contact"] as const;
 const roomLinkParam = "piece";
 
 // ==== SORT ==== "none" is the catalog order the editor's rail writes

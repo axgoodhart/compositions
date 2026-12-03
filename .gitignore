@@ -9,6 +9,9 @@ out/
 build/
 next-env.d.ts
 
+# local archive checkout
+/archive/alexgoodhart/
+
 # env
 .env
 .env.*

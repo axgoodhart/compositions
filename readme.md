@@ -10,6 +10,7 @@ Everything a composition shows on the page lives in one data file, [lib/catalog.
 | --- | --- |
 | Open the site and work on it | [Start the site](#start-the-site) |
 | Publish the gallery to Firebase | [Publish the gallery](#publish-the-gallery) |
+| Open the old site and experiments locally | [Local site archive](archive/README.md) |
 | Change anything on a piece | [The editor](#the-editor) |
 | Make the video end on the room without a visible cut | [Matching the video to the room](#matching-the-video-to-the-room) |
 | Add a brand-new composition | [Add a composition](#add-a-composition) |
@@ -60,8 +61,6 @@ npm run deploy:hosting
 ```
 
 Firebase builds a fresh static copy in `out/`, publishes it directly at [alexgoodh.art](https://alexgoodh.art/), and copies that release to [comp-browser.web.app](https://comp-browser.web.app/) for existing links. New room links use `alexgoodh.art`. To publish edits from the local editor, save them before deploying.
-
-The previous site lives in `../alexgoodhart/public`. To open it locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public` from `../alexgoodhart`, then visit `http://127.0.0.1:8000/`.
 
 ## The editor
 
@@ -173,6 +172,8 @@ Run it whenever you like. A file already in its place is left alone, so the seco
 ## Import the old catalog
 
 Under **Site**, **Import** reads the older player's `tracks.json` and makes one composition per family (so the four Raven movements become one piece). It copies the family's cover into `public/media/covers`. Tick **copy recordings** to also copy the audio, which is large. Nothing touches the catalog until you Save, and families whose id already exists are skipped, so running it twice is safe.
+
+The import field starts with `archive/alexgoodhart/public/player/tracks.json`. You can enter another local catalog path there.
 
 Imported pieces have an empty `place` and a plain dark room.
 

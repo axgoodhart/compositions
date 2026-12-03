@@ -15,7 +15,7 @@ import "./live.css";
 // ==== LIVE EDITOR ====
 const historyLimit = 120;
 const sectionKey = "editlive-section";
-const importDefault = "/Users/alex/Documents/Cufolio/alexgoodhart/public/player/tracks.json";
+const importDefault = "archive/alexgoodhart/public/player/tracks.json";
 const looks = [["brightness", 0.2, 2, 0.02, 1], ["contrast", 0.2, 2, 0.02, 1], ["saturate", 0, 2, 0.02, 1], ["grayscale", 0, 1, 0.02, 0], ["sepia", 0, 1, 0.02, 0], ["blur", 0, 20, 0.5, 0]] as const;
 type Section = "piece" | "cover" | "room" | "video" | "sound" | "score" | "site";
 type TintKind = "none" | "left" | "right" | "top" | "bottom" | "glow" | "vignette";
